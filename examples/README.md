@@ -37,7 +37,7 @@ Full CE uses all logits. Canonical CE renormalizes over residue outputs and equa
 python examples/historical_e012/reaggregate.py
 ```
 
-This standalone Python script needs only the standard library. The [source manifest](historical_e012/sources.json) pins four original JSON arrays at `52fa7dcf` and the derived CSV hashes. The CSVs retain only length, original full-output mean CE (`normal`), loss sum and bigram CE in original row order. No identifiers, sequences or predictions are needed. Recompute pooled CE as sum of loss sums divided by total residues, preserving original rounding. See the [expected results](../docs/results_and_evidence.md). This is arithmetic on recorded scores, with no neural forward pass or retrospective relabeling.
+This standalone Python script needs only the standard library. It requires the complete four-panel manifest and checks the score hashes, columns and row counts before reporting results. The [source manifest](historical_e012/sources.json) pins four original JSON arrays at `52fa7dcf` and the derived CSV hashes. The CSVs retain only length, original full-output mean CE (`normal`), loss sum and bigram CE in original row order. No identifiers, sequences or predictions are needed. Recompute pooled CE as sum of loss sums divided by total residues, preserving original rounding. See the [expected results](../docs/results_and_evidence.md). This is arithmetic on recorded scores, with no neural forward pass or retrospective relabeling.
 
 ## Diagnose one Cα distance matrix
 
@@ -47,6 +47,8 @@ proteingen-geometry examples/geometry/invalid.csv
 ```
 
 Input is a finite nonempty square, headerless numeric CSV in Å, residue order on both axes, with no padding. A geometrically inconsistent matrix is valid diagnostic input. Inspect symmetry, diagonal and negative-distance counts before interpreting the upper-triangle and adjacent-distance summaries. Adjacent errors use 3.8 Å with a ±0.5 Å band.
+
+The Gram test averages each pair with its transpose, clears the diagonal and uses squared distances. An asymmetric input or a negative distance can therefore pass this individual test. Inspect `symmetry_error_max_angstrom`, `diagonal_error_max_angstrom` and `negative_distance_count` first. The negative count uses the upper triangle.
 
 The square fixture reports zero triangle violations and a valid Euclidean Gram matrix. The 1,1,3 triangle reports one violation and fails the Gram test. Both commands succeed. Check the rank-three reconstruction residual separately because Euclidean feasibility alone allows higher dimensions. Neither check guarantees chirality or physical plausibility.
 

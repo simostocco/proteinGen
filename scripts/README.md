@@ -1,4 +1,6 @@
-# Historical research scripts
+# Validation and historical scripts
+
+Run `bash scripts/check_portable.sh` after the [development install](../README.md#install-and-run) for the offline CPU checks used by CI. The remaining scripts are historical workflows.
 
 For offline sequence evaluation, use `proteingen-baselines`. For Cα matrices use `proteingen-geometry`. The [examples](../examples/README.md) include a standalone reaggregation of recorded E012 scores.
 

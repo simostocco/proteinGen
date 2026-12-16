@@ -1,4 +1,9 @@
-"""Assess one finite, square CSV distance matrix in angstroms."""
+"""Assess one finite, square CSV distance matrix in angstroms.
+
+Check symmetry, diagonal and negative distances separately. The Gram test
+uses a symmetrized matrix with its diagonal set to zero. A passing Gram
+test alone cannot establish valid input or a three-dimensional embedding.
+"""
 
 import argparse
 import json

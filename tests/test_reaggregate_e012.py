@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -32,4 +33,25 @@ def test_changed_score_file_is_rejected(tmp_path):
     key = next(iter(json.loads(manifest)))
     (tmp_path / f"{key}.csv").write_text("truncated")
     with pytest.raises(ValueError, match="checksum"):
+        reaggregate(tmp_path)
+
+
+def test_missing_panel_is_rejected(tmp_path):
+    from examples.historical_e012.reaggregate import reaggregate
+
+    (tmp_path / "sources.json").write_text("{}")
+    with pytest.raises(ValueError, match="four"):
+        reaggregate(tmp_path)
+
+
+def test_wrong_score_columns_are_rejected(tmp_path):
+    from examples.historical_e012.reaggregate import ROOT, reaggregate
+
+    records = json.loads((ROOT / "sources.json").read_text())
+    key = next(iter(records))
+    data = b"length,normal,loss_sum,wrong\n"
+    records[key]["csv_sha256"] = hashlib.sha256(data).hexdigest()
+    (tmp_path / "sources.json").write_text(json.dumps(records))
+    (tmp_path / f"{key}.csv").write_bytes(data)
+    with pytest.raises(ValueError, match="columns"):
         reaggregate(tmp_path)
