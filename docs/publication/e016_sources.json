@@ -1,0 +1,121 @@
+{
+  "execution_commit": "d2651c898421f247f8163eed9e01e0f8a67d4788",
+  "chemistry_table_sha256_le_float64": "888dcd60cba4357114e3e2c94cfe7f0a52a1a0702d132bc32c34f2d1bd4fc7c1",
+  "chemistry_columns_sha256_csv": "11bb60afe6de1a08f0a89ce5b62ef5a04344d3a32bc456e907b10c308d845f83",
+  "files": {
+    "src/protein_joint_sac/models/joint_actor.py": {
+      "source": "src/protein_joint_sac/models/joint_actor.py",
+      "source_sha256": "0c37a0b2c57c2b27b3c09e59d1498b4547a1d7ec62299236d6cb5a963f956317",
+      "sha256": "40b77284467b953409a799af6da038d2420b01fdc349db07f5e6bc1b6b808a1e"
+    },
+    "src/protein_joint_sac/models/sequence_only_actor.py": {
+      "source": "src/protein_joint_sac/models/sequence_only_actor.py",
+      "source_sha256": "09b3f041069447d6cb3035c6cb40878e77911786e7d275832aae9949d07717bf",
+      "sha256": "a4027fce42eb8b483a66d7d757058702b6ac991927b0be546a3327b3e0c6d736"
+    },
+    "src/protein_joint_sac/models/dense_geometry_attention.py": {
+      "source": "src/protein_joint_sac/models/dense_geometry_attention.py",
+      "source_sha256": "df04c77c7e5e5746b9026e37c21755164dbaacc5a41a3ef818550a72cec669af",
+      "sha256": "3b51b8e0e46045e498d097af69b8bd037756c3dbc585af32ae17cf777eec8984"
+    },
+    "src/protein_joint_sac/models/rope.py": {
+      "source": "src/protein_joint_sac/models/rope.py",
+      "source_sha256": "f5c6f8df2952fa7f512f8337e770a3d6381e5893f9728b6dbf2b8145a0b629b7",
+      "sha256": "f5c6f8df2952fa7f512f8337e770a3d6381e5893f9728b6dbf2b8145a0b629b7"
+    },
+    "src/protein_joint_sac/models/batched_bc.py": {
+      "source": "src/protein_joint_sac/models/batched_bc.py",
+      "source_sha256": "e05710ac4be5795ab3d5b8ac3a3fe95b0c28af9570982791e5dfdc51a6b060d4",
+      "sha256": "1fa47e1be2b7b3f9e7ee290f56470196fd71fec8b2c5fc19986474d97e8f9913"
+    },
+    "src/protein_joint_sac/geometry/dense_pair_bias.py": {
+      "source": "src/protein_joint_sac/geometry/dense_pair_bias.py",
+      "source_sha256": "bc85d1977910de668df25ec3d1c586b0775a4ac3fb621b98bd3185bf4e405e5c",
+      "sha256": "bc85d1977910de668df25ec3d1c586b0775a4ac3fb621b98bd3185bf4e405e5c"
+    },
+    "src/protein_joint_sac/geometry/local_frames.py": {
+      "source": "src/protein_joint_sac/geometry/local_frames.py",
+      "source_sha256": "51b50458fe3eeb958c6f89df2f4cc694a0bbafaacfb8d2a0673733cb7a6de39f",
+      "sha256": "55e114fd6cc7ec7c030d2ed10c88ee1e259a9eeeb06db1f8fe2b82db370696c3"
+    },
+    "src/protein_joint_sac/chemistry/__init__.py": {
+      "source": "src/protein_joint_sac/chemistry/__init__.py",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/protein_joint_sac/data/__init__.py": {
+      "source": "src/protein_joint_sac/data/__init__.py",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/protein_joint_sac/data/scaled_supervised.py": {
+      "source": "src/protein_joint_sac/data/scaled_supervised.py",
+      "source_sha256": "42bdc0804f71cd955f54b142b400a74f0f3392f9667115a88187f29da4b2f1c3",
+      "sha256": "6a2384f2369540c2b610ce622f50ae53448e4d2bbaa1a5accd9135c163d90ab8"
+    },
+    "src/protein_joint_sac/data/pdb_split_proposal.py": {
+      "source": "src/protein_joint_sac/data/pdb_split_proposal.py",
+      "source_sha256": "810233b4eab34026fd0a216f63cbeed1e24a69548c2b0923d79b6c8d5b9d983e",
+      "sha256": "8b02ecffe378353322318399fb374bfd88d53d9656615e2233cfb2553d484fc1"
+    },
+    "src/protein_joint_sac/data/accepted_supervised.py": {
+      "source": "src/protein_joint_sac/data/accepted_supervised.py",
+      "source_sha256": "10cf034994b3fd4ac96e75e32d5abb8a211141f00763c3b482786b485cdf08f5",
+      "sha256": "1e7e5e96c11755d89e55184f893b9ae68754c8a02f30a64ed1cc35a52ffabbb0"
+    },
+    "src/protein_joint_sac/data/certified_unified.py": {
+      "source": "src/protein_joint_sac/data/certified_unified.py",
+      "source_sha256": "558a35c5ec243460ca69aca049ef3d348af7f1cdb6c3f5a7701c9b1078759174",
+      "sha256": "85fc94cf5f5168aa32104d87a7dbf8aab9fbcc3fd64ea5e46a15c76134240437"
+    },
+    "src/protein_joint_sac/evaluation/bc_metrics.py": {
+      "source": "src/protein_joint_sac/evaluation/bc_metrics.py",
+      "source_sha256": "b3011aa5e39d2f4fe5ae14263fb38e5d364488666065e81b40c3f084a90fcb42",
+      "sha256": "4a115fe561859667f468840cb3367e898d6c30ae113ec2c237d22956b455063d"
+    },
+    "src/protein_joint_sac/contracts/__init__.py": {
+      "source": "src/protein_joint_sac/contracts/__init__.py",
+      "source_sha256": "b6e742a709cebf8d8bd363bf8b0e71b8f170b3c8268f6e06ecbfe87a1463f7d2",
+      "sha256": "5371ca35d6094171219af92f91e5832599ae38a99c2fc697cc9377c831ed521a"
+    },
+    "src/protein_joint_sac/geometry/ca_builder.py": {
+      "source": "src/protein_joint_sac/geometry/ca_builder.py",
+      "source_sha256": "049b42af68d5b1aec2a5d5b7d17e071532bdd0e90c7a40896bb0af2fc834a651",
+      "sha256": "bfaa4c5ec31b681adfdb76701dd33b30c5e73d17d1866ecdf6751721d080d794"
+    },
+    "src/protein_joint_sac/models/hybrid_distributions.py": {
+      "source": "src/protein_joint_sac/models/hybrid_distributions.py",
+      "source_sha256": "cf3e1299459880a024d4540b65648fd9f455c0d9c040c3cabf4eb8c8ba63314f",
+      "sha256": "4c6cbe85857c94c689980b35e4c894de7b5d206ab711ab36915cc9fb25a59a80"
+    },
+    "research/e016/scaled_bc.py.txt": {
+      "source": "scripts/e016_v3/scaled_bc.py",
+      "source_sha256": "baee6bda4fd5024bb7766c9737efa4dd53277c88c42faf6013ccd6f9609dc5df",
+      "sha256": "65577968fbff12d31b93bb3a532baa11c875091a69886ce1457f4c3600789ef9"
+    },
+    "research/e016/scaled_train.py.txt": {
+      "source": "scripts/e016_v3/scaled_train.py",
+      "source_sha256": "802d318bc1d48528d8d684eede95e12fa244a9a2133fdfef06675e0d0f6596f0",
+      "sha256": "802d318bc1d48528d8d684eede95e12fa244a9a2133fdfef06675e0d0f6596f0"
+    },
+    "research/e016/scaled_finalize.py.txt": {
+      "source": "scripts/e016_v3/scaled_finalize.py",
+      "source_sha256": "d0a11485c39cdf875c354225993318068988d94ac1230279cedd1844e9946600",
+      "sha256": "d0a11485c39cdf875c354225993318068988d94ac1230279cedd1844e9946600"
+    },
+    "src/protein_joint_sac/models/scaled.py": {
+      "source": "scripts/e016_v3/scaled_bc.py",
+      "source_sha256": "baee6bda4fd5024bb7766c9737efa4dd53277c88c42faf6013ccd6f9609dc5df",
+      "sha256": "44de1abcaa13db72ff6d48069662d3f7ab3ec10fab1229a2df389dbf5a1ceb28"
+    },
+    "src/protein_joint_sac/chemistry/residues.py": {
+      "source": "src/protein_joint_sac/chemistry/reference_adapter.py",
+      "source_sha256": "c8c8c837c65379eec15aa63ad15c2fc48ca59d2f07d7d5aec34ec50430120ba5",
+      "sha256": "c09762a908a61d42ac0278358859569c3979985b7a52be6c6a4e2455ce859331"
+    },
+    "configs/e016_scaled10m/FROZEN.json": {
+      "source": "e016_scaled10m_training_20261016_v1/configs/FROZEN.json",
+      "sha256": "6ab598bccccc7caaf7d12ef0e03a009177121af904bef3d00ee449efa4d38119"
+    }
+  }
+}
