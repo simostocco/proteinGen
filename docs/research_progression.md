@@ -1,6 +1,16 @@
 # Experiment map and evidence boundaries
 
-This map supersedes the old README's open-ended E010 roadmap. The detailed [historical timeline](experiment_timeline.md) remains unchanged. An experiment number names a research question, not one accepted model. The [branch inventory](publication/branches.md) pins all inspected tips; [file provenance](publication/integration_sources.json) identifies every selected import.
+All findings await comparison with the definitive manuscript. See [measurements and qualifications](results_and_evidence.md), [population definitions](datasets_and_splits.md) and [model registry](architecture.md).
+
+## Why the questions changed
+
+E000–E004 asked whether diffusion and relational constraints could make pairwise distances mutually consistent. Local failures and reflection ambiguity motivated sequence feedback and richer features (E005–E006), then direct coordinate generation, constrained decoding and refinement (E007–E010). Local gains and Cartesian fit could move in opposite directions.
+
+E011 removed geometry to isolate residue context. E012 removed right-hand context to test causal prediction against cheap count models. In parallel E013–E015 revisited structural quality through equivariance, capacity and multiscale parity. The persistence of local versus global trade-offs motivated evaluating both sequence and internal-coordinate likelihood in E016. When native-prefix scores failed to predict rollout quality, E017 examined whether a constrained controller could steer geometry. Yield, specificity and biological validity require separate evidence.
+
+## Experiment index
+
+ The detailed [historical timeline](experiment_timeline.md) remains unchanged. An experiment number names a research question, not one accepted model. The [branch inventory](publication/branches.md) pins all inspected tips; [file provenance](publication/integration_sources.json) identifies every selected import.
 
 | Experiment | Question / architecture | Executed evidence and interpretation | Authoritative location |
 |---|---|---|---|
@@ -14,14 +24,14 @@ This map supersedes the old README's open-ended E010 roadmap. The detailed [hist
 | E007 | Equivariant coordinate diffusion | Denoising learned; sampling/local geometry limitations. Later matched full-scale run is a separate lineage. | Main coordinate diffusion; `e007_matched_fullscale_v1` for later control. |
 | E008 | Fixed-bond internal-coordinate decoder | Corrected tiny-overfit RMSE 3.591 Å fails 0.5 Å gate. | Kinematic decoder and tests on main. |
 | E009 | Bayesian geometry-prior refinement | Bounded diagnostics, not a validated generalizing refiner. | Bayesian refiner/tests on main. |
-| E010 | Global equivariant refinement and teacher/student diagnostics | Phase 4B trained/evaluated; Cartesian/local conflict. Later feasibility and observability studies do not establish a deployable student. | [Frozen auxiliary](e010_local_geometry_auxiliary.md), [observability](e010_student_direction_observability_v1.md); `e010-phase4c-local-auxiliary`. Divergent hybrid/KKT studies remain on `e010-phase4d-hybrid-local-global`. |
-| E011 | Geometry-free masked context controls | Implemented; bounded S1 context pilot recorded. | [Report](e011_sequence_context_only.md), selected context module/tests; `e011-sequence-context-only`. |
-| E012 | Causal RoPE sequence model | Implemented and trained through bounded continuation; likelihood/context protocols and retrospective generalization audit. Large-corpus acquisition is a separate engineering track. | [Protocol](e012_causal_rope_sequence.md), [audit](e012_generalization_audit.md); `e012-causal-rope-sequence`. |
+| E010 | Global equivariant refinement and teacher/student diagnostics | Phase 4B trained/evaluated; Cartesian/local conflict. Phase 4C improved both paired means in a matched short continuation. Later feasibility and observability studies do not establish a deployable student. | [Frozen auxiliary](e010_local_geometry_auxiliary.md), [observability](e010_student_direction_observability_v1.md); `e010-phase4c-local-auxiliary`. Divergent hybrid/KKT studies remain on `e010-phase4d-hybrid-local-global`. |
+| E011 | Geometry-free masked context controls | The bounded S1 pilot was inconclusive. | [Report](e011_sequence_context_only.md), selected context module/tests; `e011-sequence-context-only`. |
+| E012 | Causal RoPE sequence model | Implemented and trained through bounded continuation; likelihood/context protocols and retrospective generalization audit. Continuation worsened both panel CEs. A separate warm-start milestone improved the recorded scores. | [Protocol](e012_causal_rope_sequence.md), [audit](e012_generalization_audit.md); `e012-causal-rope-sequence`. |
 | E013 | Unconditional equivariant coordinate denoiser | Implemented/trained; bounded v-only result closes failed structural gates. | [Report](e013_unconditional_equivariant_denoiser.md); `e013_unconditional_se3_coordinate_generator_v1`. |
 | E014 | Coordinate capacity scale-up | Implemented and evaluated under recorded exposure; exposure and hardware contention complicate interpretation. | `e014_unconditional_coordinate_v_scaleup_v1`, later matched E007 branch. |
 | E015 | Typed multiscale parity and self-conditioning | Implemented/trained/evaluated; local polymer improvement, immature global folds. | [Durable evaluation](e015_latest_evaluation_20261012.md); `e015_integrated_multiscale_parity_selfconditioned_v1`. Selected model/loss/EMA/PCGrad/self-conditioning primitives on integration branch. |
-| E016 | Joint autoregressive amino acids and signed internal geometry; BC/SAC foundations and reward audits | Real-data BC and continuations ran. Better native-prefix likelihood does not imply improved free generation; +30k continuation rejected. Biological reward reliability is not certified. | [Original J1 continuation report](results/e016_global_pretraining.md); E016 branch family. Selected contracts, builder, action density and SAC targets on integration branch. |
-| E017 | Frozen-reference constrained geometry post-training | R3 ran 5,000 updates/80,000 attempts; final-evaluation failure and original promotion NO-GO remain. Expanded V9.5 validation supports some yield gains, not independent replication or established meaningful goal control. V9.6 stopped asymmetrically. | R3 `91576ff071bd42a07f4306bc315b496d22d5a3bf`; [V9.5](results/e017_v95_validation.md), [V9.6](results/e017_v96_recommendation.md). |
+| E016 | Joint autoregressive amino acids and signed internal geometry; BC/SAC foundations and reward audits | Scaled S1/S2/J1/J2 and later continuations ran. Better native-prefix likelihood does not imply improved free generation; +30k continuation rejected. Biological reward reliability is not certified. | [Original J1 continuation report](results/e016_global_pretraining.md); E016 branch family. Selected contracts, builder, action density and SAC targets on integration branch. |
+| E017 | Frozen-reference constrained geometry post-training | R3 ran 5,000 updates/80,000 attempts; the original evaluation failed and the repaired analysis retained NO-GO. Expanded V9.5 validation supports some yield gains, not independent replication or established meaningful goal control. V9.6 stopped asymmetrically. | R3 `91576ff071bd42a07f4306bc315b496d22d5a3bf`; [V9.5](results/e017_v95_validation.md), [V9.6](results/e017_v96_recommendation.md). |
 
 ## Latest E017 state
 
@@ -29,7 +39,7 @@ The expanded V9.5 validation used 768 identities and 1,536 primary goals. Filter
 
 V9.6 arm A stopped at 500 updates/8,000 attempts and B at 250/4,000. One seed per arm and unequal budgets do not establish token-versus-extra-training causality. Later records mark historical TEST exposure **unknown**, superseding any assumption that an intact final holdout has been certified.
 
-V9.7's [engineering report](results/e017_v97_engineering.md) precedes its [initialization admission](results/e017_v97_admission.md). The latter passes the frozen 4,096-candidate admission for both arms but reports zero production updates and no production authorization. These are qualification results, not demonstrated RL efficacy. Prepared production scripts in the snapshot are not evidence that production ran. No later completed production report was identified in the inspected evidence roots.
+V9.7's [engineering report](results/e017_v97_engineering.md) precedes its [initialization admission](results/e017_v97_admission.md). The admission report covers 4,096 candidates with no production updates at that point. [Later external records](results_and_evidence.md) confirm arm A training only. No complete paired result was verified.
 
 ## Reading the evidence
 
