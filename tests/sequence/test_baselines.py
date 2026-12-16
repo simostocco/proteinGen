@@ -59,3 +59,33 @@ def test_nonuniform_canonical_mass():
     torch.testing.assert_close(log_mass, mass.log())
     torch.testing.assert_close(full, -probabilities[:, target.item()].log())
     torch.testing.assert_close(restricted, -(probabilities[:, target.item()] / mass).log())
+
+
+@pytest.mark.parametrize(
+    "logits, targets, message",
+    [
+        (torch.zeros(2, 24), torch.tensor([4]), "one target"),
+        (torch.zeros(1, 24), torch.tensor([[4]]), "one target"),
+        (torch.zeros(24), torch.tensor([4]), "vocabulary"),
+        (torch.zeros(1, 23), torch.tensor([4]), "vocabulary"),
+        (torch.zeros(1, 25), torch.tensor([4]), "vocabulary"),
+        (torch.zeros(1, 24, dtype=torch.int64), torch.tensor([4]), "floating"),
+        (torch.zeros(1, 24), torch.tensor([4.0]), "int64"),
+        (torch.zeros(1, 24), torch.empty(1, dtype=torch.int64, device="meta"), "same device"),
+    ],
+)
+def test_score_positions_rejects_invalid_inputs(logits, targets, message):
+    with pytest.raises(ValueError, match=message):
+        score_positions(logits, targets, ProteinVocabulary())
+
+
+def test_canonical_scores_survive_dominant_special_token():
+    vocab = ProteinVocabulary()
+    logits = torch.zeros(2, 24, dtype=torch.float64)
+    logits[:, vocab.bos_id] = 1e18
+    logits[1, vocab.canonical_ids[0]] = math.log(19)
+    targets = torch.tensor([vocab.canonical_ids[0]] * 2)
+    full, restricted, log_mass = score_positions(logits, targets, vocab)
+    assert restricted.tolist() == pytest.approx([math.log(20), math.log(2)])
+    assert torch.isfinite(full).all() and torch.isfinite(log_mass).all()
+    torch.testing.assert_close(full - restricted, -log_mass)

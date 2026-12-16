@@ -237,7 +237,9 @@
     "path": "src/protein_sequence_generation/common_support.py",
     "source_commit": "cac07729d5a30d3d8a7f99997a5a4feee9533939",
     "branch": "final-methodology-sprint",
-    "status": "Local-only lineage. Exact scorer import.",
-    "sha256": "c18a00276c5d4dd31b1cfed457ed42f1345c3b8534d1e10177edbe5c639116da"
+    "status": "Local-only methodology source. Release adaptation for new inputs.",
+    "sha256": "09516dc5be9f292f4d954d5e9ac721af3248b0ed46191c9c0ecf4adc80063fbe",
+    "source_sha256": "c18a00276c5d4dd31b1cfed457ed42f1345c3b8534d1e10177edbe5c639116da",
+    "adaptation": "Validate tensor shape, dtype and device. Normalize residue logits independently to preserve precision. Archived scores unchanged."
   }
 ]

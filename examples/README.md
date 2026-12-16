@@ -15,7 +15,7 @@ Supply two UTF-8 CSVs with exactly the header `id,sequence`. IDs must be unique 
 - `identities` contains per-row length, mean negative natural log probability (CE in nats per residue) and perplexity (exp CE) for each baseline.
 - `summary` gives the mean of per-row CEs (`equal_protein`) and their length-weighted mean (`pooled_token`). Exponentiate after aggregation. The fixture has 2 evaluation rows, 100 tokens. The bigram CEs are approximately 2.592967 and 2.470038 respectively.
 
-For model logits, use the [canonical-support scorer](../src/protein_sequence_generation/common_support.py) from the local methodology lineage `cac07729`. Pass aligned finite floating logits of shape [positions, vocabulary size] and canonical int64 targets [positions] on the same device. Exclude padding before scoring. The E012 vocabulary orders PAD, BOS, EOS, UNK then the 20 residues. The function looks up canonical IDs from the vocabulary.
+For model logits, use the [canonical-support scorer](../src/protein_sequence_generation/common_support.py) adapted from the local methodology lineage `cac07729`. The release validates tensor alignment and normalizes each output support independently. Historical score files are unchanged. Pass aligned finite floating logits of shape [positions, vocabulary size] and canonical int64 targets [positions] on the same device. Exclude padding before scoring. The E012 vocabulary orders PAD, BOS, EOS, UNK then the 20 residues. The function looks up canonical IDs from the vocabulary.
 
 ```python
 import torch
