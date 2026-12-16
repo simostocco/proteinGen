@@ -41,3 +41,4 @@ select = ["E", "F", "I", "UP", "B"]
 
 [project.scripts]
 proteingen-baselines = "protein_sequence_generation.baselines:main"
+proteingen-geometry = "protein_distance_diffusion.evaluation.geometry_cli:main"
