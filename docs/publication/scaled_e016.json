@@ -1,0 +1,80 @@
+{
+  "source": "e016_scaled10m_training_20261016_v1",
+  "execution_commit": "d2651c898421f247f8163eed9e01e0f8a67d4788",
+  "selection_protocol": {
+    "version": "one-final-test-event-v1",
+    "enabled_after": "all four10000-update completions and immutable selected-checkpoint seal",
+    "selection_rules": {
+      "S1": "minimum milestone VALIDATION AA NLL",
+      "S2": "minimum full-population-panel milestone VALIDATION AA NLL",
+      "J1": "minimum milestone matched VALIDATION AA+normalized geometry NLL",
+      "J2": "same as J1"
+    },
+    "panel": "64 identities per length band with distinct protected groups where available,4 uniform targets per identity",
+    "split": "TEST",
+    "seed": 4026,
+    "tuning_after_TEST": false,
+    "ordinary_calibration_or_reward_tuning": false
+  },
+  "selected_states": {
+    "S1": {
+      "path": "runs/S1/checkpoint_07500.pt",
+      "sha256": "98a10b3869aebc4f92aa6e145f3c8796b6e6137ad4f044ce9ca294c996b36101"
+    },
+    "J1": {
+      "path": "runs/J1/checkpoint_10000.pt",
+      "sha256": "b2c6aae57fa3cd0cf71abf07423b8480b6e216a0f33b56e1c67b79d18c692af2"
+    },
+    "J2": {
+      "path": "runs/J2/checkpoint_10000.pt",
+      "sha256": "06f29a590228ef75e9a5a0ad6274c4ead0dc91c725e9f5c94137ffac2faff7a4"
+    },
+    "S2": {
+      "path": "runs/S2/checkpoint_10000.pt",
+      "sha256": "3db653a93f413e90b1968b9d21d831364a04b9a039b333a660cde00c3e061169"
+    }
+  },
+  "S2_distinct_TRAIN_identities": 117694,
+  "S2": {
+    "validation_primary": {
+      "panel_sha256": "556230fe51b6664628cf64a2c4a00633bbd839e9b0415ff392d0f0c24128c11e",
+      "AA_NLL": 2.844294911623001,
+      "perplexity": 17.18943432471111,
+      "identities": 320,
+      "prefixes": 1280
+    },
+    "validation_matched": {
+      "panel_sha256": "b475dd70f1a9b18c5f0247e4bf2a8252f54ad2f34bfbd0fbff549adca112fbf8",
+      "AA_NLL": 2.847687637805939,
+      "perplexity": 17.24785241086412,
+      "identities": 320,
+      "prefixes": 1280
+    },
+    "test_primary": {
+      "panel_sha256": "b25c1e88fea4b61d13128f5555e71489f40767d8c533e0121efc58ec011bb759",
+      "AA_NLL": 2.8517893731594084,
+      "perplexity": 17.318743826390737,
+      "identities": 320,
+      "prefixes": 1280
+    },
+    "test_matched": {
+      "panel_sha256": "ad12b33d86210e1aa6cc399ef5dfe42b3261f13ecf5f3ba6926cdbcd4af2eaf0",
+      "AA_NLL": 2.8622925996780397,
+      "perplexity": 17.501605151710127,
+      "identities": 320,
+      "prefixes": 1280
+    }
+  },
+  "equal_10000_update_matched_VALIDATION_AA_NLL": {
+    "S1": 2.8679793179035187,
+    "J1": 2.848236453533173,
+    "J2": 2.8538997679948808,
+    "S2": 2.847687637805939
+  },
+  "selected_checkpoint_matched_TEST_AA_NLL": {
+    "S1": 2.8715087294578554,
+    "J1": 2.832709711790085,
+    "J2": 2.8345465272665025,
+    "S2": 2.8622925996780397
+  }
+}
