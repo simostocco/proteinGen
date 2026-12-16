@@ -47,3 +47,15 @@ def test_support_mass_and_noncanonical_targets():
     logits[0, 0] = torch.inf
     with pytest.raises(ValueError):
         score_positions(logits, targets, vocab)
+
+
+def test_nonuniform_canonical_mass():
+    vocab = ProteinVocabulary()
+    logits = 100000 + torch.arange(24, dtype=torch.float64).reshape(1, -1)
+    target = torch.tensor([vocab.canonical_ids[3]])
+    full, restricted, log_mass = score_positions(logits, target, vocab)
+    probabilities = logits.softmax(-1)
+    mass = probabilities[:, vocab.canonical_ids].sum(-1)
+    torch.testing.assert_close(log_mass, mass.log())
+    torch.testing.assert_close(full, -probabilities[:, target.item()].log())
+    torch.testing.assert_close(restricted, -(probabilities[:, target.item()] / mass).log())
