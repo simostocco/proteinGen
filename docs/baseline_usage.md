@@ -170,7 +170,7 @@ structural diversity analysis, and aggregation or solubility screening.
 Linux with Python 3.11 is the primary target:
 
 ```bash
-cd /home/simostocco/proteinGen
+# Start in the repository root.
 
 python3.11 -m venv .venv
 source .venv/bin/activate

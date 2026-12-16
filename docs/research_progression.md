@@ -45,4 +45,4 @@ V9.7's [engineering report](results/e017_v97_engineering.md) precedes its [initi
 
 ## Reading the evidence
 
-“Implemented” means source exists. “Trained” requires a recorded optimizer run. “Evaluated” requires a specified population/protocol and saved result. “Proposed” means no execution evidence is claimed. Synthetic test passes establish software properties, not biological quality. Textual reports imported here are original records; their raw data/checkpoints were not recomputed in this integration. Their SHA256 and original evidence names are recorded in the file provenance manifest.
+“Implemented” means source exists. “Trained” requires a recorded optimizer run. “Evaluated” requires a specified population/protocol and saved result. “Proposed” means no execution evidence is claimed. Synthetic test passes establish software properties, not biological quality. The [provenance ledger](publication/integration_sources.json) distinguishes original records from copies with local paths removed. It records source names and hashes. The integration did not rerun the experiments.

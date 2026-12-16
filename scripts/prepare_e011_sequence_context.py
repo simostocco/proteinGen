@@ -60,11 +60,8 @@ def verify_contract():
 def historical():
     inventory = []
     seen = set()
-    for root in [
-        HIST,
-        Path("/home/simostocco/proteinGen"),
-        Path("/home/simostocco/proteinGen.pre-relocation-20260922T064202Z"),
-    ]:
+    extra_roots = os.environ.get("PROTEINGEN_HISTORY_ROOTS", "").split(os.pathsep)
+    for root in [HIST, *(Path(item) for item in extra_roots if item)]:
         for sub in ["reports/experiments", "outputs"]:
             for track in sorted((root / sub).glob("*")):
                 if not track.name.lower().startswith(("e005", "e006")):

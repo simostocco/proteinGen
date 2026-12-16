@@ -136,7 +136,7 @@
     "path": "scripts/prepare_e011_sequence_context.py",
     "branch": "e012-causal-rope-sequence",
     "source_commit": "52fa7dcf8bc0546c3ef6a91e60bccc0c76e41180",
-    "adaptation": "E011 local personal data path replaced by data/e011_sidecars; historical repository root uses ROOT. Source seals remain binding.; import-order cleanup and/or equivalent exact-type comparison syntax; original validation preserved"
+    "adaptation": "Relative sidecar path, repository-local history search with optional PROTEINGEN_HISTORY_ROOTS, and import cleanup. Historical source seals remain binding."
   },
   {
     "path": "scripts/run_e012_causal_rope.py",
@@ -159,17 +159,23 @@
   {
     "path": "docs/e010_student_direction_observability_v1.md",
     "branch": "e010-phase4c-local-auxiliary",
-    "source_commit": "bc5ae4fe83a710f8b89401fa1d2b2d586f193d6e"
+    "source_commit": "bc5ae4fe83a710f8b89401fa1d2b2d586f193d6e",
+    "adaptation": "Local machine paths removed from the release documentation.",
+    "source_sha256": "1e61c0675994a2c7c5fadaba83f98b11cb8bf2d993482e1ae1490f601a520e18"
   },
   {
     "path": "docs/e010_student_feasibility_margin_v1.md",
     "branch": "e010-phase4c-local-auxiliary",
-    "source_commit": "bc5ae4fe83a710f8b89401fa1d2b2d586f193d6e"
+    "source_commit": "bc5ae4fe83a710f8b89401fa1d2b2d586f193d6e",
+    "adaptation": "Local machine paths removed from the release documentation.",
+    "source_sha256": "c285b0a6097c15b31538d84f54e24cd8beb725841c2c065d80c87cd1907b08d3"
   },
   {
     "path": "docs/e011_sequence_context_only.md",
     "branch": "e012-causal-rope-sequence",
-    "source_commit": "52fa7dcf8bc0546c3ef6a91e60bccc0c76e41180"
+    "source_commit": "52fa7dcf8bc0546c3ef6a91e60bccc0c76e41180",
+    "adaptation": "Local machine paths removed from the release documentation.",
+    "source_sha256": "18e20907b89f12fc77448fd062c2e6f6cfa5c77a03d3cbb86e434c8d8c448899"
   },
   {
     "path": "docs/e012_causal_rope_sequence.md",
@@ -184,7 +190,9 @@
   {
     "path": "docs/e013_unconditional_equivariant_denoiser.md",
     "branch": "e015_integrated_multiscale_parity_selfconditioned_v1",
-    "source_commit": "0c49a5e93641c8e447e6b1d492ffbbeaaf7fecbf"
+    "source_commit": "0c49a5e93641c8e447e6b1d492ffbbeaaf7fecbf",
+    "adaptation": "Local machine paths removed from the release documentation.",
+    "source_sha256": "586573b691c51ce3116985216a7eddf35622e6f1943ce6910894c8e3aeae08f1"
   },
   {
     "path": "docs/e015_latest_evaluation_20261012.md",
@@ -194,8 +202,10 @@
   {
     "path": "docs/results/e016_global_pretraining.md",
     "source_evidence": "e016_j1_global_pretraining_20261017_v1/FINAL_J1_GLOBAL_PRETRAINING_REPORT.md",
-    "sha256": "afb31245791bdd38502c2e0f8fbecb74a0d06ea249cd3f0960866bfae32b1213",
-    "status": "Original textual report; raw artifacts external; not independently recomputed in this integration"
+    "sha256": "e36281aae07ee512e83bb7a9d91cc556e257285e91393d4eaf7081ae965a7270",
+    "status": "Release copy. Checkpoint paths are relative to the external data root. Original report preserved at commit 99a857d634997191ff7f7c93e726f655cdd31a30.",
+    "source_sha256": "afb31245791bdd38502c2e0f8fbecb74a0d06ea249cd3f0960866bfae32b1213",
+    "adaptation": "Removed two local directory prefixes only. Measurements and checkpoint hashes unchanged."
   },
   {
     "path": "docs/results/e017_v95_validation.md",

@@ -1,10 +1,21 @@
 # ProteinGen
 
-**A research study of the gap between learning protein geometry and generating valid structures.**
+**An empirical study of protein sequence modelling, structural representation and joint sequence–structure learning.**
 
-ProteinGen investigates how representation, symmetry, objectives and evaluation affect protein sequence and Cα structure generation. The progression runs from distance-matrix diffusion to equivariant coordinate denoising, sequence context controls, joint sequence/geometry models and constrained reinforcement-learning post-training.
+ProteinGen asks how much a sequence model learns beyond amino-acid frequencies and short contexts, how to improve local geometry without losing global structure, and whether better predictions lead to better generation.
 
-The strongest contribution is the experimental diagnosis: lower reconstruction error, finite samples and higher proxy reward repeatedly fail to establish protein-like generation. This is a research codebase with positive and negative results, **not a validated protein design system**. No wet-lab validation, thermodynamic stability, biological function or state-of-the-art performance is claimed.
+Across E000–E017, better reconstruction, native-prefix likelihood or filtered reward sometimes accompanied failures in free generation. ProteinGen is **not a validated biological protein design system**. The experiments establish no wet-lab function, stability or safety.
+
+## What can I run?
+
+| Task | Interface | Required inputs |
+|---|---|---|
+| Compare four sequence baselines | `proteingen-baselines` | TRAIN and evaluation CSVs |
+| Score a model on full and canonical output supports | [Python scoring API](examples/README.md#compare-count-models) | Aligned logits and residue targets |
+| Reaggregate historical E012 scores | [Standalone Python example](examples/README.md#reaggregate-historical-e012-records) | Included score tables |
+| Diagnose a Cα distance matrix | `proteingen-geometry` | Square CSV in ångströms |
+| Inspect joint-model numerical contracts | [CPU tests](tests/test_joint_contracts.py) | Development dependencies |
+| Replay training, J1/J2 inference or RL | [Experimental workflows](scripts/README.md) | External data, model states and matching runtime |
 
 ## Install and run
 
@@ -35,9 +46,7 @@ For development, use `python -m pip install -e '.[dev]'` in the same environment
 
 **Scientific reconciliation is pending.** The definitive Version 3 report and final methodology output archives were unavailable. Results below come from retained records. Historical training, checkpoint inference and reinforcement learning remain research workflows.
 
-## Research question and architecture
-
-Can structural representations and learning objectives preserve local chain geometry while learning global organization—and can post-training improve useful control without exploiting proxy metrics?
+## Research progression
 
 ```mermaid
 flowchart TD
@@ -49,7 +58,7 @@ flowchart TD
     C --> P[E013–E015: multiscale equivariant coordinate denoising]
     Q --> J[E016: joint autoregressive AA and internal geometry]
     J --> R[E017: frozen reference, geometry policy and constrained post-training]
-    M --> E[Independent geometry, likelihood and generation evaluation]
+    M --> E[Geometry, likelihood and generation evaluation]
     L --> E
     P --> E
     R --> E
@@ -59,16 +68,19 @@ Arrows describe research lineage, not one end-to-end executable model. E010 is r
 
 ## Selected evidence
 
+**Generalization is unresolved.** A retrospective check found TRAIN relationships for 4,676 of 23,307 E012 validation rows using retained and reconstructed full sequences. No identities met the strict full-scope certification rule. See the [split audit](docs/datasets_and_splits.md) before comparing scores.
+
 | Study | What the records support | Boundary of the claim |
 |---|---|---|
 | E000–E004 distance diffusion | Geometric regularizers improve selected matrix consistency metrics; E000/E001 strict geometry acceptance was 0/375. | Compared histories differ; matrix consistency does not establish a valid backbone. |
-| E007–E010 coordinate/refinement | Learned denoising; diagnostics expose Cartesian/local-geometry gradient conflict. | E010 Phase 4B's ~1.25% aligned-RMSD gain accompanied local regression. Frozen-panel improvements are not population training benefit. |
-| E011–E012 sequence controls | Implemented context shuffles, prefix windows, causal masking and likelihood controls. | A trained contextual model is not evidence of foldability; the later generalization audit is retrospective. |
+| E007–E010 coordinate refinement | E010 Phase 4B improved aligned RMSD by about 1.25% with local regression. Phase 4C improved mean local error by 10.510% and aligned Cartesian error by 0.314% over a matched control. | 364 updates per arm and 320 development identities in 4C. The longest stratum regressed 0.5706% and the legacy slope check failed. |
+| E011–E012 sequence controls | The masked pilot was inconclusive. Causal cross-entropy worsened on both panels from 5,000 to 10,000 updates. | On the panel named “independent”, final full-output CE exceeded the bigram CE by 0.008007 nats. The supports differ. A separate warm-start run had a different history. |
 | E015 multiscale/parity | Recorded same-start adjacent-valid fraction increased 63.260% → 83.783%; local descriptors improved across five lengths. | Twenty primary raw samples; weak evidence of consistent global fold formation. N=192 descriptor energy 4.459 remains above the real-real floor 0.662. |
+| E016 scaled comparison | S1 used sequence alone on joint-eligible identities. S2 expanded sequence coverage. J1 added prefix geometry and J2 enabled chemistry features. | Single seed. Native coordinates inform the joint models. S2 selection and matched evaluation used distinct panels. |
 | E016 J1 continuation | 30,000 additional real-PDB updates; native-prefix-conditioned validation PPL 15.865763 → 15.733081. | Generation safeguard failed; candidate not promoted. This PPL is not an unconditional sequence-only metric. |
 | E017 constrained geometry RL | V9.5 expanded validation found filtered K1/K8 yield gains. | Raw K1 and meaningful goal specificity were not established; original promotion failed. Validation was previously exposed. V9.6 arms stopped at 500/250 updates; no equal-budget causal advantage. |
 
-Sources, denominators, checkpoint identities and qualifications: [experiment map](docs/research_progression.md), [E015 report](docs/e015_latest_evaluation_20261012.md), [E016 report](docs/results/e016_global_pretraining.md), [E017 validation](docs/results/e017_v95_validation.md). V9.7 [engineering qualification](docs/results/e017_v97_engineering.md) and subsequent [initialization admission](docs/results/e017_v97_admission.md) are distinct stages; neither report establishes production efficacy. The [later arm A training record](docs/results_and_evidence.md) leaves the paired comparison unresolved.
+For denominators, checkpoints and qualifications see the [experiment map](docs/research_progression.md), [E015 report](docs/e015_latest_evaluation_20261012.md), [E016 report](docs/results/e016_global_pretraining.md), [E017 validation](docs/results/e017_v95_validation.md). V9.7 [engineering qualification](docs/results/e017_v97_engineering.md) and subsequent [initialization admission](docs/results/e017_v97_admission.md) are distinct stages; neither report establishes production efficacy. The [later arm A training record](docs/results_and_evidence.md) leaves the paired comparison unresolved.
 
 ## What is on this branch
 

@@ -1,9 +1,9 @@
 # E011 S1 sequence-context-only preparation
 
 Base `origin/main`: `3b200ffb0389be87cc928c391117ce96bd8b5eb2`.
-Branch/worktree: `e011-sequence-context-only`, `/home/simostocco/proteinGen-sequence-context`.
+Historical branch `e011-sequence-context-only`.
 The existing branch was reused without reset, rebase, merge, or another worktree.
-Phase 4C remains read-only at `/mnt/d/Simone/proteinGen`, branch
+Phase 4C remained read-only on branch
 `e010-phase4c-local-auxiliary`, HEAD `a91d3432ec461f334ca5d9dd27fec9efd19b61d4`.
 Both worktrees were initially clean. The fetched main matched the base.
 
@@ -32,7 +32,7 @@ Checkpoint hash: `7d74e15173a14334b0db66c7f14ce614e09041449d46de8796a9fc78340392
 
 The exact recovered E006 final completed contextual classification is
 **`marginal_frequency_only`**, emitted by
-`/mnt/d/Simone/proteinGen/reports/experiments/E006_rich_geometry_codesign/phase3_stage_a_context_diagnostic_v1/report.json`.
+`reports/experiments/E006_rich_geometry_codesign/phase3_stage_a_context_diagnostic_v1/report.json`.
 SHA256: `8798c5ce0c4b35e60f45f056225e497404a836a42b4baabcc7cb34a1b5d8cd8a`.
 The completed protocol independently records this hash and classification.
 It evaluated the v4 35,000-step best checkpoint, hash

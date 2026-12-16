@@ -2,7 +2,7 @@
 
 Completed identity-held-out observability diagnostic. Feasibility-margin commit 1de4619, student fc76211 and teacher/corpus 6d1ed30 remain frozen. No marginized-target training, increased capacity, new teacher data or SLSQP.
 
-All artifacts: `/mnt/d/Simone/proteinGen/outputs/e010_student_direction_observability_v1`. Full report: `REPORT.md`; complete context/length/condition/step aggregates: `results_AB.json`; independent checks: `tests.json`.
+All artifacts: `outputs/e010_student_direction_observability_v1`. Full report: `REPORT.md`; complete context/length/condition/step aggregates: `results_AB.json`; independent checks: `tests.json`.
 
 The exact frozen input, local frame, penultimate latent and teacher action are archived for all 2,000 identities. Neighbor matching uses eight deterministic query residues per each of 96,000 logical K16 states and four reference residues per TRAIN state. The reference bank contains only the original 1,400 student TRAIN identities. Every query excludes its identity, split group and sequence cluster. Frozen validation/test each contain 300 identities.
 

@@ -200,7 +200,7 @@ a stable structural interface. Change one main variable per controlled experimen
 
 Raw forensic reports, catalogs, population audit, diagnostic scripts/results,
 sample/noise manifests and hashes remain outside Git in
-`/home/simostocco/proteingen_audit_artifacts/20261002/`, including
+`proteingen_audit_artifacts/20261002/`, including
 `gradient_diagnostic/` and `finite_displacement_diagnostic/`. These locations are
 provenance, not package runtime dependencies. Checkpoints, NPZ datasets and large
 raw diagnostics are intentionally excluded from this baseline. Historical source

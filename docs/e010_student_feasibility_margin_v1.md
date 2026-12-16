@@ -3,7 +3,7 @@
 Completed offline negative feasibility pilot, separate from frozen student v1
 commit fc76211. Teacher/corpus 6d1ed30 and projected method 73f3330 remain unchanged.
 All generated artifacts reside at:
-`/mnt/d/Simone/proteinGen/outputs/e010_student_feasibility_margin_v1`.
+`outputs/e010_student_feasibility_margin_v1`.
 
 The original 300 validation and 300 test identities (all project TRAIN) retain
 their frozen identity/group-isolated splits. Three conditions and sixteen logical

@@ -2,8 +2,7 @@
 
 Base: `bc5ae4fe83a710f8b89401fa1d2b2d586f193d6e`.
 Branch: `e013_unconditional_se3_coordinate_generator_v1`.
-Worktree: `/mnt/d/Simone/proteinGen/.e013_worktree`.
-Artifacts: `/mnt/d/Simone/proteinGen/e013_artifacts`.
+External artifacts in `e013_artifacts`.
 
 ## Scientific question and status
 
@@ -312,7 +311,7 @@ whitespace checks passed. Historical model/diffusion/loss/config hashes match
 the base commit; normalization hash is unchanged. The MMseqs production job
 remained active on 16 threads at the post-training audit and was never stopped
 or modified. Runtime paths, caches, scratch, panel, logs and checkpoints were
-audited under /mnt/d. All accessed immutable source hashes are checked again
+audited on the research volume. All accessed immutable source hashes are checked again
 after execution in source_preservation_after.json.
 
 ## Files and reproducibility records
@@ -332,5 +331,5 @@ Panel provenance SHA256: 067ab8469dab6c103f15c1bb61edb24ddd69ed02d9db18c28f3af4b
 E013 checkpoint SHA256: 2c1b9ae06e88f08fdf7ecbb7a66173f8048b1ae0144c61e91eced6972392bd9e.
 Exact selected identities and every accessed dataset/source hash are in
 panel_provenance.json. Final commit and artifact hashes are recorded after
-closeout in /mnt/d/Simone/proteinGen/e013_artifacts/completion_manifest.json.
+closeout in e013_artifacts/completion_manifest.json.
 No Stage D/E execution commits exist because their prerequisites failed.

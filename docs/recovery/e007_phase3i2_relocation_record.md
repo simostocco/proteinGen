@@ -4,15 +4,15 @@
 
 ## Cause and correction
 
-The repository's logical path is `/home/simostocco/proteinGen`; its D-backed physical path is `/mnt/d/Simone/proteinGen`. On this case-insensitive active tree those names reach the same files. The old `PHASE4C_PROTECTED_INPUT_RELOCATION` therefore mapped the logical root back to the active tree and could not recover the authoritative case-collided bytes.
+The repository's logical path is `<logical-root>`; its D-backed physical path is `<physical-root>`. On this case-insensitive active tree those names reach the same files. The old `PHASE4C_PROTECTED_INPUT_RELOCATION` therefore mapped the logical root back to the active tree and could not recover the authoritative case-collided bytes.
 
-The authoritative preserved verification tree is the independent tree `/home/simostocco/proteinGen.pre-relocation-20260922T064202Z`. The final pilot now carries this policy:
+The authoritative preserved verification tree is the independent tree `<preserved-root>`. The policy below uses placeholders for the historical roots. The original configuration and file hashes remain unchanged.
 
 ```yaml
 dataset:
   protected_input_relocations:
-    - recorded_root: /home/simostocco/proteinGen/data
-      verification_root: /home/simostocco/proteinGen.pre-relocation-20260922T064202Z/data
+    - recorded_root: <logical-root>/data
+      verification_root: <preserved-root>/data
 ```
 
 The recorded root identifies inventory paths. The verification root identifies the preserved bytes. Neither is an alias for the active physical repository path.
@@ -36,17 +36,17 @@ Relocated inventory entries (recorded identity → expected SHA-256):
 
 | Identity | SHA-256 |
 | --- | --- |
-| `/home/simostocco/proteinGen/data/full/processed/samples/7ssn_D.npz` | `99b26c65e29601430dea6810feff24f7b4a6a8c8ed255de6621448e8e2fdafd2` |
-| `/home/simostocco/proteinGen/data/full/processed/samples/8imk_G.npz` | `9a1c55c13de0d92c00e67cf1475dc0e51074adb4b72eea0649ce8be31e1df747` |
-| `/home/simostocco/proteinGen/data/full/processed/samples/9h4n_E2.npz` | `30cda6a6321490549d7f1ce46bfef1d32859cd80394b64e1d910d311fff75afe` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/4u3m_S1.npz` | `995e7b2e2d8cea8ad58214b298de5ce37d87f3cc4b898a07aeb3a57a7014a239` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/7l20_q.npz` | `81121b9b15b50811ede590a7902b670ef57176f6c4f56d35c857dea483b52f3a` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/8agz_d.npz` | `85c2a83b46f6aef7a9f0e7e4e8d24524cd5f7ae9be8ec630cf57f1c116faeb5b` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/8fvy_a.npz` | `7c51c6378412f2b7cc36076d2a740a8dc1fcfc8cd0a4af961173cef5dee72c45` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/8r55_c.npz` | `680dd9a44be5e5c15775092243f68d24da324897866e0bc67786e60268139751` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/8wql_X1.npz` | `c39491cf3d3dfdec55e743fdcae5e796912e8013b7d53b24b663bc3f0f063e32` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/9cem_A.npz` | `33b93cfc7b959d556527f46482951f2ed11763baee39b5dbfab219be57d7c1c6` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/9jq2_c.npz` | `06ff4e2ad6243e1a5289e63ef193a5dc6de18da5cece5bccfe73e57fb2ccd1a3` |
+| `<logical-root>/data/full/processed/samples/7ssn_D.npz` | `99b26c65e29601430dea6810feff24f7b4a6a8c8ed255de6621448e8e2fdafd2` |
+| `<logical-root>/data/full/processed/samples/8imk_G.npz` | `9a1c55c13de0d92c00e67cf1475dc0e51074adb4b72eea0649ce8be31e1df747` |
+| `<logical-root>/data/full/processed/samples/9h4n_E2.npz` | `30cda6a6321490549d7f1ce46bfef1d32859cd80394b64e1d910d311fff75afe` |
+| `<logical-root>/data/full/processed_recovery/samples/4u3m_S1.npz` | `995e7b2e2d8cea8ad58214b298de5ce37d87f3cc4b898a07aeb3a57a7014a239` |
+| `<logical-root>/data/full/processed_recovery/samples/7l20_q.npz` | `81121b9b15b50811ede590a7902b670ef57176f6c4f56d35c857dea483b52f3a` |
+| `<logical-root>/data/full/processed_recovery/samples/8agz_d.npz` | `85c2a83b46f6aef7a9f0e7e4e8d24524cd5f7ae9be8ec630cf57f1c116faeb5b` |
+| `<logical-root>/data/full/processed_recovery/samples/8fvy_a.npz` | `7c51c6378412f2b7cc36076d2a740a8dc1fcfc8cd0a4af961173cef5dee72c45` |
+| `<logical-root>/data/full/processed_recovery/samples/8r55_c.npz` | `680dd9a44be5e5c15775092243f68d24da324897866e0bc67786e60268139751` |
+| `<logical-root>/data/full/processed_recovery/samples/8wql_X1.npz` | `c39491cf3d3dfdec55e743fdcae5e796912e8013b7d53b24b663bc3f0f063e32` |
+| `<logical-root>/data/full/processed_recovery/samples/9cem_A.npz` | `33b93cfc7b959d556527f46482951f2ed11763baee39b5dbfab219be57d7c1c6` |
+| `<logical-root>/data/full/processed_recovery/samples/9jq2_c.npz` | `06ff4e2ad6243e1a5289e63ef193a5dc6de18da5cece5bccfe73e57fb2ccd1a3` |
 
 Verification: E007 suite `548 passed, 3 skipped`; repository suite `1,351 passed, 13 skipped` (6 multiprocessing deprecation warnings); Ruff check passed; Ruff format check passed (289 files); `git -c core.fileMode=false diff --check` passed. CLI help, plan-only, coefficient-table validation, and the real production `--validate-pilot-contract` invocation passed. The final output directory and staging directory do not exist.
 
