@@ -1,6 +1,22 @@
 # Offline CPU examples
 
-[Install the package](../README.md#install-and-run) first. Run from the repository root or pass absolute paths from elsewhere. Both commands print JSON. Input errors exit with status 2. These small fixtures test arithmetic only. They are synthetic and carry no biological interpretation.
+[Install the package](../README.md#install-and-run) first. Run from the repository root or pass absolute paths from elsewhere. The forward example, baseline and matrix commands print JSON. Synthetic inputs carry no biological interpretation.
+
+## E016 forward pass
+
+```bash
+python examples/e016/forward.py
+```
+
+The [example](e016/forward.py) uses the original scaled architecture. It prints two records labelled `initialized seed 42`. Each model sees four observed residues and their Cα coordinates with target length 20. `actor.logits(prefix)` returns 20 unnormalized scores in `ACDEFGHIKLMNPQRSTVWY` order. `actor.geometry_distribution(prefix, "F")` conditions on a fixed fifth residue. Its three means and log standard deviations are in latent space. The mask enables distance, bend and signed torsion at this prefix length. See [transforms and units](../docs/architecture.md#e016-scaled-comparison). No residues are sampled.
+
+For an authorized local copy of a selected J1 or J2 state, set `CHECKPOINT` to its file path and run the following from the checkout.
+
+```bash
+python examples/e016/forward.py --checkpoint "$CHECKPOINT"
+```
+
+The example checks the [selected SHA-256](../docs/publication/scaled_e016.json) before loading on CPU with `weights_only=True`. It requires the complete original 149,984,271-byte file, the [frozen configuration](../configs/e016_scaled10m/FROZEN.json), matching geometry version, update 10,000, chemistry buffer and strict state keys. It prints one `selected update 10000` record. Use a current patched PyTorch build. The checked environment used 2.16.0+cpu. The file includes training state, so allow additional memory. Never bypass these checks for third-party files. Weights remain external. This checks one conditional forward pass. It cannot reproduce the evaluation panel.
 
 ## Compare count models
 

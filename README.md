@@ -1,6 +1,8 @@
 # ProteinGen
 
-**An empirical study of protein sequence modelling, structural representation and joint sequence–structure learning.**
+**E016 asks whether observed Cα geometry helps predict the next residue and its local structure.** Run the [joint Transformer on CPU](examples/README.md#e016-forward-pass) with `python examples/e016/forward.py` after [installation](#install-and-run). It uses initialized J1 and J2 weights and a synthetic prefix. No external chemistry module, dataset or checkpoint is required.
+
+On the [matched TEST panel](docs/results_and_evidence.md#e016-selection-versus-evaluation), selected J1 and J2 recorded amino-acid negative log likelihoods of 2.832710 and 2.834547, versus 2.871509 for sequence-only S1. Lower is better. Both joint models saw native prefix coordinates. This single-seed result concerns conditional prediction. A later J1 continuation improved validation likelihood and failed its generation safeguard.
 
 ProteinGen asks how much a sequence model learns beyond amino-acid frequencies and short contexts, how to improve local geometry without losing global structure, and whether better predictions lead to better generation.
 
@@ -10,12 +12,14 @@ Across E000–E017, better reconstruction, native-prefix likelihood or filtered 
 
 | Task | Interface | Required inputs |
 |---|---|---|
+| Run J1 and J2 on a literal prefix | [CPU example](examples/e016/forward.py) and [scaled actors](src/protein_joint_sac/models/scaled.py) | Included synthetic coordinates and labels |
 | Compare four sequence baselines | `proteingen-baselines` | TRAIN and evaluation CSVs |
 | Score a model on full and canonical output supports | [Python scoring API](examples/README.md#compare-count-models) | Aligned logits and residue targets |
 | Reaggregate historical E012 scores | [Standalone Python example](examples/README.md#reaggregate-historical-e012-records) | Included score tables |
 | Diagnose a Cα distance matrix | `proteingen-geometry` | Square CSV in ångströms |
 | Inspect joint-model numerical contracts | [CPU tests](tests/test_joint_contracts.py) | Development dependencies |
-| Replay training, J1/J2 inference or RL | [Experimental workflows](scripts/README.md) | External data, model states and matching runtime |
+| Check selected J1/J2 states | [Conditional CPU example](examples/README.md#e016-forward-pass) | Authorized original checkpoint, hash verified locally |
+| Replay training, historical evaluations or RL | [Experimental workflows](scripts/README.md) | External data, model states and matching runtime |
 
 ## Install and run
 
@@ -27,6 +31,7 @@ source .venv/bin/activate
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install .
 python -m pip check
+python examples/e016/forward.py
 proteingen-baselines examples/sequence/train.csv examples/sequence/evaluate.csv
 proteingen-geometry examples/geometry/valid.csv
 proteingen-geometry examples/geometry/invalid.csv
@@ -38,6 +43,11 @@ For development, use `python -m pip install -e '.[dev]'` in the same environment
 [Input formats and expected outputs](examples/README.md) cover four sequence baselines, canonical-support scoring, recorded E012 metrics and Cα diagnostics. The invalid triangle demonstrates a diagnostic failure in a readable matrix. The synthetic examples test software only.
 
 ## Reading guide
+
+- **E016 joint learning** · [Implementation, features and objectives](docs/architecture.md#e016-scaled-comparison), [frozen settings](configs/e016_scaled10m/FROZEN.json) and [selection versus evaluation](docs/results_and_evidence.md#e016-selection-versus-evaluation)
+- **Sequence controls** · [E011 masked context and E012 causal prediction](docs/research_progression.md) isolate what can be learned from residues alone.
+- **Structural modelling** · [E000–E010 and E013–E015](docs/architecture.md) trace the move from distance matrices to local and global coordinate objectives.
+- **Exploratory RL** · [E017 constrained geometry](docs/results_and_evidence.md#e017-constrained-geometry) separates filtered yield from policy efficacy.
 
 - [Research progression E000–E017](docs/research_progression.md) and [results with provenance](docs/results_and_evidence.md)
 - [Architecture, feature registry and full J1/J2 source links](docs/architecture.md) and [dataset lineage](docs/datasets_and_splits.md)
@@ -57,6 +67,8 @@ flowchart TD
     S --> L[E011–E012: masked context and causal RoPE controls]
     C --> P[E013–E015: multiscale equivariant coordinate denoising]
     Q --> J[E016: joint autoregressive AA and internal geometry]
+    L --> J
+    P --> J
     J --> R[E017: frozen reference, geometry policy and constrained post-training]
     M --> E[Geometry, likelihood and generation evaluation]
     L --> E
@@ -86,10 +98,10 @@ For denominators, checkpoints and qualifications see the [experiment map](docs/r
 
 - [Distance diffusion](src/protein_distance_diffusion/diffusion/) and [models](src/protein_distance_diffusion/models/): historical baselines, coordinate refinement, and selected E013/E015 denoiser components.
 - [Sequence models](src/protein_sequence_generation/): independent causal Transformer plus E011 masked-context and E012 diagnostic utilities.
-- [Joint geometry foundations](src/protein_joint_sac/): typed build contracts, signed Cα construction, transformed action densities and soft-target equations. This subset is **not the full SAC trainer**.
+- [E016 source](src/protein_joint_sac/) includes both actor families, prefix batching, signed Cα construction and densities. [Training and evaluation snapshots](research/e016/) preserve historical control flow for inspection.
 - [Tests](tests/), [configurations](configs/), original reports and an [integration provenance ledger](docs/publication/integration_sources.json).
 
-Implemented, trained, evaluated and proposed are separate statuses in the [experiment map](docs/research_progression.md). Coupled E014/E015 runtime controllers, E016 training/oracle systems and E017 production campaigns remain on their [original branches](docs/publication/branches.md). No snapshot or experiment was merged wholesale.
+Implemented, trained, evaluated and proposed are separate statuses in the [experiment map](docs/research_progression.md). Coupled E014/E015 runtime controllers, the full E016 execution environment and oracle systems and E017 production campaigns remain on their [original branches](docs/publication/branches.md). No snapshot or experiment was merged wholesale.
 
 ## Methodology and limitations
 

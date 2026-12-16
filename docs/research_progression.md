@@ -2,6 +2,8 @@
 
 All findings await comparison with the definitive manuscript. See [measurements and qualifications](results_and_evidence.md), [population definitions](datasets_and_splits.md) and [model registry](architecture.md).
 
+Start with the [E016 implementation](architecture.md#e016-scaled-comparison), [forward pass](../examples/README.md#e016-forward-pass) and [matched outcomes](results_and_evidence.md#e016-selection-versus-evaluation). The chronology below explains the controls and the later RL work.
+
 ## Why the questions changed
 
 E000–E004 asked whether diffusion and relational constraints could make pairwise distances mutually consistent. Local failures and reflection ambiguity motivated sequence feedback and richer features (E005–E006), then direct coordinate generation, constrained decoding and refinement (E007–E010). Local gains and Cartesian fit could move in opposite directions.
