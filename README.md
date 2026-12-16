@@ -6,6 +6,35 @@ ProteinGen investigates how representation, symmetry, objectives and evaluation 
 
 The strongest contribution is the experimental diagnosis: lower reconstruction error, finite samples and higher proxy reward repeatedly fail to establish protein-like generation. This is a research codebase with positive and negative results, **not a validated protein design system**. No wet-lab validation, thermodynamic stability, biological function or state-of-the-art performance is claimed.
 
+## Install and run
+
+Use Python 3.11+ in a fresh environment. The commands below target Linux with CPU PyTorch. Dependencies require installation once. The examples then run offline without research weights or datasets. Build from the committed tree in a temporary directory to keep historical package metadata untouched.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+build_dir=$(mktemp -d)
+git archive HEAD | tar -x -C "$build_dir"
+python -m pip install "$build_dir[dev]"
+python -m pip check
+proteingen-baselines examples/sequence/train.csv examples/sequence/evaluate.csv
+proteingen-geometry examples/geometry/valid.csv
+proteingen-geometry examples/geometry/invalid.csv
+python examples/historical_e012/reaggregate.py
+```
+
+[Input formats and expected outputs](examples/README.md) cover four sequence baselines, canonical-support scoring, recorded E012 metrics and Cα diagnostics. The invalid triangle demonstrates a diagnostic failure in a readable matrix. The synthetic examples test software only.
+
+## Reading guide
+
+- [Research progression E000–E017](docs/research_progression.md) and [results with provenance](docs/results_and_evidence.md)
+- [Architecture, feature registry and full J1/J2 source links](docs/architecture.md) and [dataset lineage](docs/datasets_and_splits.md)
+- [Reproducibility tiers](docs/reproducibility.md), [CPU validation](docs/publication/academic_validation.md) and [limitations](docs/limitations.md)
+- [Contributor handoff and pending evidence checks](docs/handoff.md)
+
+**Scientific reconciliation is pending.** The definitive Version 3 report and final methodology output archives were unavailable. Results below come from retained records. Historical training, checkpoint inference and reinforcement learning remain research workflows.
+
 ## Research question and architecture
 
 Can structural representations and learning objectives preserve local chain geometry while learning global organization—and can post-training improve useful control without exploiting proxy metrics?
@@ -39,7 +68,7 @@ Arrows describe research lineage, not one end-to-end executable model. E010 is r
 | E016 J1 continuation | 30,000 additional real-PDB updates; native-prefix-conditioned validation PPL 15.865763 → 15.733081. | Generation safeguard failed; candidate not promoted. This PPL is not an unconditional sequence-only metric. |
 | E017 constrained geometry RL | V9.5 expanded validation found filtered K1/K8 yield gains. | Raw K1 and meaningful goal specificity were not established; original promotion failed. Validation was previously exposed. V9.6 arms stopped at 500/250 updates; no equal-budget causal advantage. |
 
-Sources, denominators, checkpoint identities and qualifications: [experiment map](docs/research_progression.md), [E015 report](docs/e015_latest_evaluation_20261012.md), [E016 report](docs/results/e016_global_pretraining.md), [E017 validation](docs/results/e017_v95_validation.md). V9.7 [engineering qualification](docs/results/e017_v97_engineering.md) and subsequent [initialization admission](docs/results/e017_v97_admission.md) are distinct stages; neither report establishes production efficacy. Later launch scripts remain in the source snapshot; this presentation does not infer a completed campaign from their existence.
+Sources, denominators, checkpoint identities and qualifications: [experiment map](docs/research_progression.md), [E015 report](docs/e015_latest_evaluation_20261012.md), [E016 report](docs/results/e016_global_pretraining.md), [E017 validation](docs/results/e017_v95_validation.md). V9.7 [engineering qualification](docs/results/e017_v97_engineering.md) and subsequent [initialization admission](docs/results/e017_v97_admission.md) are distinct stages; neither report establishes production efficacy. The [later arm A training record](docs/results_and_evidence.md) leaves the paired comparison unresolved.
 
 ## What is on this branch
 
@@ -50,26 +79,6 @@ Sources, denominators, checkpoint identities and qualifications: [experiment map
 
 Implemented, trained, evaluated and proposed are separate statuses in the [experiment map](docs/research_progression.md). Coupled E014/E015 runtime controllers, E016 training/oracle systems and E017 production campaigns remain on their [original branches](docs/publication/branches.md). No snapshot or experiment was merged wholesale.
 
-## Reproduce the software checks
-
-Python 3.11+; use an isolated environment and the PyTorch build appropriate to your platform:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
-CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 python -m pytest -q \
-  tests/sequence tests/test_e011_sequence_context.py \
-  tests/test_e013_unconditional_equivariant_denoiser.py \
-  tests/test_e015_multiscale.py tests/test_e015_parity_equivariance.py \
-  tests/test_e015_losses.py tests/test_e015_pcgrad.py \
-  tests/test_e015_self_conditioning.py tests/test_public_joint_geometry.py
-```
-
-These CPU tests use synthetic fixtures and require no checkpoint, data download or training campaign. Install dependencies before running them. [Validation results](docs/publication/validation.md) distinguish this tested subset from historical tests that depend on unavailable artifacts or machine-specific paths. Dependencies are not fully pinned; the retained [environment records](environment/) document historical runs rather than a portable lockfile.
-
-A clean source clone does **not** reproduce numerical research results: those require the exact external datasets, splits, normalization, checkpoints, seeds and evaluation manifests. Weights and data are not bundled. Historical launch scripts may enforce source seals and local paths; do not treat them as portable commands. See [reproducibility](docs/reproducibility.md) and [baseline usage](docs/baseline_usage.md) for the distinction.
-
 ## Methodology and limitations
 
 Evaluation separates teacher-forced/native-prefix likelihood, noisy-input reconstruction, free generation, and filtered-controller outcomes. Split/identity provenance, train-only calibration, immutable checkpoints, paired comparisons and explicit failure gates are part of the research. Bootstrap intervals are conditional on the sampled identities and fitted model; they do not establish independence across protein families or training seeds. Later E017 records explicitly mark historical TEST access as unknown; this repository does not certify an untouched final test set.
@@ -78,4 +87,4 @@ Most later comparisons are bounded, sometimes use one training seed, and depend 
 
 ## License and provenance
 
-Original project code is MIT licensed; derived modules retain separate [third-party notices](THIRD_PARTY_NOTICES.md). ProteinMPNN/ProGen2 architecture compatibility does not grant a license to their weights or external datasets. No vendor payloads, datasets or checkpoints are added by this integration. The [publication audit](docs/publication/audit.md) records what was checked and what remains uncertain. Original experiment history and the [2026-11-16 snapshot](https://github.com/simostocco/proteinGen/tree/2030c692e6ebb90ddff05a91746f29978217ca65) are preserved.
+Original project code is MIT licensed; derived modules retain separate [third-party notices](THIRD_PARTY_NOTICES.md). ProteinMPNN/ProGen2 architecture compatibility does not grant a license to their weights or external datasets. The release adds synthetic fixtures and selected score columns. External weights and biological datasets remain separate. The [publication audit](docs/publication/audit.md) records what was checked and what remains uncertain. Original experiment history and the [2026-11-16 snapshot](https://github.com/simostocco/proteinGen/tree/2030c692e6ebb90ddff05a91746f29978217ca65) are preserved.

@@ -1,5 +1,16 @@
 # Reproducibility and execution boundaries
 
+## Choose a reproduction tier
+
+| Tier | What can be verified | Prerequisites |
+|---|---|---|
+| 1 · Supported CPU software | [Count baselines and geometry examples](../examples/README.md), canonical support, numerical contracts | [Install](../README.md#install-and-run) and use the [current checks](publication/academic_validation.md). |
+| 2 · Recorded scores | Four E012 panels with full-output CE and bigram contrasts | Python standard library and included score columns. No logits or model replay. |
+| 3 · Evidence inspection | [Scaled selections](publication/scaled_e016.json), [historical reports](results_and_evidence.md), eligibility and exposure | Original Git objects or external records for independent hash checks. |
+| 4 · Experimental replay | Model training, evaluation and historical checkpoint inference | Matching assets, environment and source seals. Unqualified in this release. |
+
+The [November validation](publication/validation.md) describes the earlier environment. Use the [handoff](handoff.md) for missing evidence and manuscript reconciliation.
+
 ## From a clean source clone
 
 Install the package and dev dependencies using the README. Synthetic CPU tests cover tokenization, causal masks, context controls, denoiser shape/padding, rotational/reflection behavior, parity types, self-conditioning, PCGrad, signed internal-coordinate round trips, action densities and terminal SAC targets. They do not train a research model or call external folding services.
