@@ -1,5 +1,7 @@
 # E010 Phase 3: shared-capacity experiment
 
+**Evidence location.** The original JSON records under `reports/` are retained outside this checkout. See the [external inventory](publication/external_evidence.json) for their paths and SHA-256 fingerprints.
+
 This experiment is non-authorizing. Existing E010 Phase 1/2 artifacts were left unchanged. The two new variants used the exact Phase 2 v1 32-identity training panel and corruption archives, Phase 2 coordinate-only objective, deterministic uniform identity schedule, AdamW semantics, Phase 2 `_metrics` evaluator, and acceptance gates. No held-out data, priors, geometry losses, fixed bonds, identity embeddings, mixture-of-experts, sequence features, altered corruption, or sampling were introduced. No supervised pilot was prepared or run.
 
 An initial Medium execution was not retained: its end-of-run exposure check detected that a shuffle-order bug could unbalance epoch exposures. The schedule was corrected to reshuffle before choosing the first identity of each epoch, and the retained Medium and Large runs both verify exactly 200 exposures per identity. The rejected attempt produced no saved training result or weights.
@@ -44,8 +46,8 @@ Large passes all gates, so it is the selected Phase 3 capacity model. This resul
 
 ## Files
 
-- [CUDA smoke results](../reports/experiments/E010_global_equivariant_expressivity/phase3_shared_capacity_v1/cuda_smokes.json)
-- [Medium training results and trajectories](../reports/experiments/E010_global_equivariant_expressivity/phase3_shared_capacity_v1/medium_training_result.json)
-- [Large training results and trajectories](../reports/experiments/E010_global_equivariant_expressivity/phase3_shared_capacity_v1/large_training_result.json)
-- [Selection adjudication](../reports/experiments/E010_global_equivariant_expressivity/phase3_shared_capacity_v1/selection_adjudication.json)
+- CUDA smoke results (external record `reports/experiments/E010_global_equivariant_expressivity/phase3_shared_capacity_v1/cuda_smokes.json`)
+- Medium training results and trajectories (external record `reports/experiments/E010_global_equivariant_expressivity/phase3_shared_capacity_v1/medium_training_result.json`)
+- Large training results and trajectories (external record `reports/experiments/E010_global_equivariant_expressivity/phase3_shared_capacity_v1/large_training_result.json`)
+- Selection adjudication (external record `reports/experiments/E010_global_equivariant_expressivity/phase3_shared_capacity_v1/selection_adjudication.json`)
 - [Phase 3 config](../configs/e010_phase3_shared_capacity.yaml) · [runner](../scripts/run_e010_phase3_shared_capacity.py)

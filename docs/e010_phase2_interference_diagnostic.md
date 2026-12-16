@@ -1,6 +1,8 @@
 # E010 Phase 2 interference diagnostic v1
 
-This is a non-authorizing, training-panel diagnostic. Phase 2 v1 and v2 remain unchanged; no joint updates, pilot preparation, held-out evaluation, geometry loss, or prior was introduced. The machine-readable result is in [`diagnostic_result.json`](../reports/experiments/E010_global_equivariant_expressivity/phase2_interference_diagnostic_v1/diagnostic_result.json), with verified input pins in [`input_audit.json`](../reports/experiments/E010_global_equivariant_expressivity/phase2_interference_diagnostic_v1/input_audit.json).
+**Evidence location.** The original JSON records under `reports/` are retained outside this checkout. See the [external inventory](publication/external_evidence.json) for their paths and SHA-256 fingerprints.
+
+This is a non-authorizing, training-panel diagnostic. Phase 2 v1 and v2 remain unchanged; no joint updates, pilot preparation, held-out evaluation, geometry loss, or prior was introduced. The machine-readable result is in `reports/experiments/E010_global_equivariant_expressivity/phase2_interference_diagnostic_v1/diagnostic_result.json`, with verified input pins in `reports/experiments/E010_global_equivariant_expressivity/phase2_interference_diagnostic_v1/input_audit.json`.
 
 ## Selection and checks
 

@@ -1,16 +1,18 @@
 # E007 Phase 3I.2 final pilot relocation correction
 
+**Evidence location.** The original JSON records under `reports/` are retained outside this checkout. See the [external inventory](../publication/external_evidence.json) for their paths and SHA-256 fingerprints.
+
 ## Cause and correction
 
-The repository's logical path is `/home/simostocco/proteinGen`; its D-backed physical path is `/mnt/d/Simone/proteinGen`. On this case-insensitive active tree those names reach the same files. The old `PHASE4C_PROTECTED_INPUT_RELOCATION` therefore mapped the logical root back to the active tree and could not recover the authoritative case-collided bytes.
+The repository's logical path is `<logical-root>`; its D-backed physical path is `<physical-root>`. On this case-insensitive active tree those names reach the same files. The old `PHASE4C_PROTECTED_INPUT_RELOCATION` therefore mapped the logical root back to the active tree and could not recover the authoritative case-collided bytes.
 
-The authoritative preserved verification tree is the independent tree `/home/simostocco/proteinGen.pre-relocation-20260922T064202Z`. The final pilot now carries this policy:
+The authoritative preserved verification tree is the independent tree `<preserved-root>`. The policy below uses placeholders for the historical roots. The original configuration and file hashes remain unchanged.
 
 ```yaml
 dataset:
   protected_input_relocations:
-    - recorded_root: /home/simostocco/proteinGen/data
-      verification_root: /home/simostocco/proteinGen.pre-relocation-20260922T064202Z/data
+    - recorded_root: <logical-root>/data
+      verification_root: <preserved-root>/data
 ```
 
 The recorded root identifies inventory paths. The verification root identifies the preserved bytes. Neither is an alias for the active physical repository path.
@@ -34,17 +36,17 @@ Relocated inventory entries (recorded identity → expected SHA-256):
 
 | Identity | SHA-256 |
 | --- | --- |
-| `/home/simostocco/proteinGen/data/full/processed/samples/7ssn_D.npz` | `99b26c65e29601430dea6810feff24f7b4a6a8c8ed255de6621448e8e2fdafd2` |
-| `/home/simostocco/proteinGen/data/full/processed/samples/8imk_G.npz` | `9a1c55c13de0d92c00e67cf1475dc0e51074adb4b72eea0649ce8be31e1df747` |
-| `/home/simostocco/proteinGen/data/full/processed/samples/9h4n_E2.npz` | `30cda6a6321490549d7f1ce46bfef1d32859cd80394b64e1d910d311fff75afe` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/4u3m_S1.npz` | `995e7b2e2d8cea8ad58214b298de5ce37d87f3cc4b898a07aeb3a57a7014a239` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/7l20_q.npz` | `81121b9b15b50811ede590a7902b670ef57176f6c4f56d35c857dea483b52f3a` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/8agz_d.npz` | `85c2a83b46f6aef7a9f0e7e4e8d24524cd5f7ae9be8ec630cf57f1c116faeb5b` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/8fvy_a.npz` | `7c51c6378412f2b7cc36076d2a740a8dc1fcfc8cd0a4af961173cef5dee72c45` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/8r55_c.npz` | `680dd9a44be5e5c15775092243f68d24da324897866e0bc67786e60268139751` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/8wql_X1.npz` | `c39491cf3d3dfdec55e743fdcae5e796912e8013b7d53b24b663bc3f0f063e32` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/9cem_A.npz` | `33b93cfc7b959d556527f46482951f2ed11763baee39b5dbfab219be57d7c1c6` |
-| `/home/simostocco/proteinGen/data/full/processed_recovery/samples/9jq2_c.npz` | `06ff4e2ad6243e1a5289e63ef193a5dc6de18da5cece5bccfe73e57fb2ccd1a3` |
+| `<logical-root>/data/full/processed/samples/7ssn_D.npz` | `99b26c65e29601430dea6810feff24f7b4a6a8c8ed255de6621448e8e2fdafd2` |
+| `<logical-root>/data/full/processed/samples/8imk_G.npz` | `9a1c55c13de0d92c00e67cf1475dc0e51074adb4b72eea0649ce8be31e1df747` |
+| `<logical-root>/data/full/processed/samples/9h4n_E2.npz` | `30cda6a6321490549d7f1ce46bfef1d32859cd80394b64e1d910d311fff75afe` |
+| `<logical-root>/data/full/processed_recovery/samples/4u3m_S1.npz` | `995e7b2e2d8cea8ad58214b298de5ce37d87f3cc4b898a07aeb3a57a7014a239` |
+| `<logical-root>/data/full/processed_recovery/samples/7l20_q.npz` | `81121b9b15b50811ede590a7902b670ef57176f6c4f56d35c857dea483b52f3a` |
+| `<logical-root>/data/full/processed_recovery/samples/8agz_d.npz` | `85c2a83b46f6aef7a9f0e7e4e8d24524cd5f7ae9be8ec630cf57f1c116faeb5b` |
+| `<logical-root>/data/full/processed_recovery/samples/8fvy_a.npz` | `7c51c6378412f2b7cc36076d2a740a8dc1fcfc8cd0a4af961173cef5dee72c45` |
+| `<logical-root>/data/full/processed_recovery/samples/8r55_c.npz` | `680dd9a44be5e5c15775092243f68d24da324897866e0bc67786e60268139751` |
+| `<logical-root>/data/full/processed_recovery/samples/8wql_X1.npz` | `c39491cf3d3dfdec55e743fdcae5e796912e8013b7d53b24b663bc3f0f063e32` |
+| `<logical-root>/data/full/processed_recovery/samples/9cem_A.npz` | `33b93cfc7b959d556527f46482951f2ed11763baee39b5dbfab219be57d7c1c6` |
+| `<logical-root>/data/full/processed_recovery/samples/9jq2_c.npz` | `06ff4e2ad6243e1a5289e63ef193a5dc6de18da5cece5bccfe73e57fb2ccd1a3` |
 
 Verification: E007 suite `548 passed, 3 skipped`; repository suite `1,351 passed, 13 skipped` (6 multiprocessing deprecation warnings); Ruff check passed; Ruff format check passed (289 files); `git -c core.fileMode=false diff --check` passed. CLI help, plan-only, coefficient-table validation, and the real production `--validate-pilot-contract` invocation passed. The final output directory and staging directory do not exist.
 
@@ -68,7 +70,7 @@ python scripts/run_e007_local_backbone_repair.py --config configs/e007_local_bac
 
 The failed arm was `v_only`. Its update-0 drift audit passed. At update 1, the counterfactual local-objective audit failed for `3qoc_C`, length 128, timestep 499: combined auxiliary/v ratio `0.3212773740376199`, total/v ratio `0.7803045758626649`, `i_plus_2`/v `0.16581694607051847`, and discontinuity/v `0.051242970883402135`. Every gradient element was finite. The actual v-only update was finite with v and total loss `0.26944366097450256`; local auxiliary losses were not used by that update. Before/after state hashes verified restoration of model, optimizer, scheduler, RNG, CUDA RNG, CPU RNG, and data cursor. This identifies high-noise coefficient schedule instability under counterfactual local losses, not model divergence or audit-state corruption.
 
-The immutable incident record is [local_backbone_repair_dynamic_stability_incident_v1.json](reports/experiments/E007_matrix_sequence_cogeneration/local_backbone_repair_dynamic_stability_incident_v1.json), SHA-256 `95fe2724b73f011bf40dfa0ff214dd8c62573b9052f690299098570d09d5ec48`. Failed staging remains in place and was not resumed, rerun, renamed, or modified. Preserved evidence hashes: log `3d4743d4322890e5de762b09fde42d8f983066460a4d0c3e0aa3552dec07dc97`; heartbeat `916c9d5e81470c42efec8efd45cc7aefbd2d93484ece2dc7ff64d5e6017cf7d5`; drift audits `3147a6ad6cea71ef247a041795bf215062699baaf7a59ade54c0ac359dcb5248`; evaluations `9f23328f1c22ed46ff95fa976928e2d37037a223845c90c87e8575024f6e7579`; metrics `62fe959492d0f0e7842be4ae44e698eb198e84a997e08ebb3ae30ff088c7c1f8`; update-1 recovery checkpoint `14912aba478de707cc7688d461ca7a8ffbf8ce46bfcc1cc97f2e7bde43d3d9cd`; panel manifest `42d9d1c5dd787a555c63475772936aa2e6f8646f546dd80181e4b19900caf656`.
+The immutable incident record is `reports/experiments/E007_matrix_sequence_cogeneration/local_backbone_repair_dynamic_stability_incident_v1.json`, SHA-256 `95fe2724b73f011bf40dfa0ff214dd8c62573b9052f690299098570d09d5ec48`. Failed staging remains in place and was not resumed, rerun, renamed, or modified. Preserved evidence hashes: log `3d4743d4322890e5de762b09fde42d8f983066460a4d0c3e0aa3552dec07dc97`; heartbeat `916c9d5e81470c42efec8efd45cc7aefbd2d93484ece2dc7ff64d5e6017cf7d5`; drift audits `3147a6ad6cea71ef247a041795bf215062699baaf7a59ade54c0ac359dcb5248`; evaluations `9f23328f1c22ed46ff95fa976928e2d37037a223845c90c87e8575024f6e7579`; metrics `62fe959492d0f0e7842be4ae44e698eb198e84a997e08ebb3ae30ff088c7c1f8`; update-1 recovery checkpoint `14912aba478de707cc7688d461ca7a8ffbf8ce46bfcc1cc97f2e7bde43d3d9cd`; panel manifest `42d9d1c5dd787a555c63475772936aa2e6f8646f546dd80181e4b19900caf656`.
 
 ### Coefficient schedule v3
 
@@ -76,7 +78,7 @@ The immutable incident record is [local_backbone_repair_dynamic_stability_incide
 
 ### Dynamic-stability preflight contract
 
-Configuration: [e007_local_backbone_repair_dynamic_stability_preflight_v1.yaml](configs/e007_local_backbone_repair_dynamic_stability_preflight_v1.yaml). It starts from immutable step 9000, uses `v_only` for exactly 10 updates from the first 10 final-pilot identities/noise/timesteps, and audits boundaries 0–10. Each boundary audits lengths 64, 128, 256, 384, and 500 at timesteps 25, 250, 425, 450, 475, 487, and 499, explicitly including `3qoc_C/128/499`. Audits use deterministic identities and corruption noise and publish per-cell ratios, individual terms, finite counts, losses, coefficients, identities, and before/after state hashes. Each must leave all parameter, optimizer, scheduler, RNG, CUDA RNG, CPU RNG, and cursor hashes unchanged.
+Configuration: [e007_local_backbone_repair_dynamic_stability_preflight_v1.yaml](../../configs/e007_local_backbone_repair_dynamic_stability_preflight_v1.yaml). It starts from immutable step 9000, uses `v_only` for exactly 10 updates from the first 10 final-pilot identities/noise/timesteps, and audits boundaries 0–10. Each boundary audits lengths 64, 128, 256, 384, and 500 at timesteps 25, 250, 425, 450, 475, 487, and 499, explicitly including `3qoc_C/128/499`. Audits use deterministic identities and corruption noise and publish per-cell ratios, individual terms, finite counts, losses, coefficients, identities, and before/after state hashes. Each must leave all parameter, optimizer, scheduler, RNG, CUDA RNG, CPU RNG, and cursor hashes unchanged.
 
 All finite-element, individual-term, combined auxiliary/v (`<=0.20`), total/v (`[0.80,1.30]`), protected-hash, restoration, deterministic-replay, RSS/CUDA-memory, exactly-10-update, and no-sampling gates fail closed. Existing hard caps are unchanged. Publication uses versioned final/staging paths, atomic artifacts, exact-state recovery at every update boundary, and false downstream authorization fields. A pass can authorize preparation of a new pilot configuration only; it does not authorize pilot execution. Read-only CLI modes cover plan-only, schedule validation, contract validation, monitoring, and resume inspection. Configuration, protected hashes, relocation mappings, panels, schedule, audit identities, and run contract must validate before staging, model construction, checkpoint CUDA loading, or CUDA initialization.
 
@@ -104,8 +106,8 @@ Only after that smoke passed, a fresh `configs/e007_local_backbone_repair_dynami
 
 ## E007 Phase 3I.2 dynamic-stability preflight v5 preparation (2026-09-26)
 
-The v4 run failed closed at audit boundary 5. Its staging report, heartbeat, and execution log remain unchanged. The reviewed, non-authorizing [warning record](reports/experiments/E007_matrix_sequence_cogeneration/local_backbone_repair_dynamic_stability_v4_warning_review_v1.json) pins all three files. The v4 evidence contains one warning identity: update 5, `2e19_A`, length 64, timestep 425. Its combined auxiliary/v ratio is `0.23559981839253288` and total/v ratio is `0.9288470670534813`; all individual-term gates passed, every gradient was finite, and the audit restored state. The classification is `accepted_dynamic_warning_below_hard_ceiling`. The reviewed warning authorizes neither pilot execution nor downstream work.
+The v4 run failed closed at audit boundary 5. Its staging report, heartbeat, and execution log remain unchanged. The reviewed, non-authorizing warning record (external record `reports/experiments/E007_matrix_sequence_cogeneration/local_backbone_repair_dynamic_stability_v4_warning_review_v1.json`) pins all three files. The v4 evidence contains one warning identity: update 5, `2e19_A`, length 64, timestep 425. Its combined auxiliary/v ratio is `0.23559981839253288` and total/v ratio is `0.9288470670534813`; all individual-term gates passed, every gradient was finite, and the audit restored state. The classification is `accepted_dynamic_warning_below_hard_ceiling`. The reviewed warning authorizes neither pilot execution nor downstream work.
 
-The fresh [v5 configuration](configs/e007_local_backbone_repair_dynamic_stability_preflight_v5.yaml) pins that record, uses new v5 final and staging paths, and keeps coefficient schedule v3 byte-identical. V5 records a warning when combined auxiliary/v exceeds `0.20` and fails closed only above `0.25`. Individual-term caps remain `0.20`, total/v remains within `[0.80, 1.30]`, and all finiteness, state-restoration, memory, and protected-hash gates remain in force. Each boundary publishes warning counts and identities, and the final report aggregates them. A passing v5 can authorize preparation of a pilot only; pilot execution remains unauthorized.
+The fresh [v5 configuration](../../configs/e007_local_backbone_repair_dynamic_stability_preflight_v5.yaml) pins that record, uses new v5 final and staging paths, and keeps coefficient schedule v3 byte-identical. V5 records a warning when combined auxiliary/v exceeds `0.20` and fails closed only above `0.25`. Individual-term caps remain `0.20`, total/v remains within `[0.80, 1.30]`, and all finiteness, state-restoration, memory, and protected-hash gates remain in force. Each boundary publishes warning counts and identities, and the final report aggregates them. A passing v5 can authorize preparation of a pilot only; pilot execution remains unauthorized.
 
 The planned run starts afresh from immutable step 9000 with a new optimizer and scheduler, executes exactly ten v-only updates, and audits every boundary 0–10. It must not resume v4. This preparation does not execute v5 or the pilot.

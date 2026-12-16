@@ -11,7 +11,7 @@ Original untracked entries: `PLAN.md`, `environment/`, `external_models/`.
 
 Original binary-capable staged/unstaged patches, status, complete path inventories
 and SHA-256 checksums were preserved outside Git under
-`/home/simostocco/proteingen_audit_artifacts/20261002/consolidation/`.
+`proteingen_audit_artifacts/20261002/consolidation/`.
 No stash, reset, history rewrite or scientific training was used.
 
 ## Change review and retained work

@@ -1,7 +1,7 @@
 # proteinGen Repository Audit
 
 Audit date: 2026-08-20  
-Repository path: `/home/simostocco/proteinGen`  
+Repository path: `<repository-root>`
 Audit scope: read-only source/config/artifact inspection plus safe lint/test commands. No source code, dependencies, datasets, training, or generated research artifacts were modified intentionally. The audit probes created ignored `.ruff_cache/` and `__pycache__/` directories; deletion was not performed because the request forbade deleting files.
 
 ## Executive Summary
@@ -20,7 +20,7 @@ Safe checks:
 
 ## Git And Recovery State
 
-- Absolute repository path: `/home/simostocco/proteinGen`
+- Absolute repository path: `<repository-root>`
 - Current branch: `main`
 - HEAD: `935c2f3b1324dbd3b0abb24b50702bae33c86bd9`
 - HEAD subject: `Add v-prediction diffusion baseline`
@@ -480,7 +480,7 @@ Expected historical artifacts that are not verified locally and should be consid
 
 Available disk:
 
-- `/home/simostocco/proteinGen` filesystem: 1007G total, 464G used, 493G available.
+- `<repository-root>` filesystem: 1007G total, 464G used, 493G available.
 - `/mnt/c`: 930G total, 866G used, 65G available.
 
 ## Current Scientific Status

@@ -283,17 +283,19 @@ screening showed:
 
 ## Commands To Run Later
 
+Historical commands below use the activated research environment’s Python interpreter.
+
 Definitive five-epoch training:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/train_diffusion.py \
+PYTHONPATH=src python scripts/train_diffusion.py \
   --config configs/train_recovered_full_v_axial_edm_triangle_e004_full.yaml
 ```
 
 Parameter-count comparison:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python - <<'PY'
+PYTHONPATH=src python - <<'PY'
 from pathlib import Path
 import yaml
 from protein_distance_diffusion.training.trainer import build_model_from_config
@@ -311,7 +313,7 @@ PY
 N=495-500 batch-size-2 CUDA forward/backward stress test:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/profile_edm_auxiliary_gradients.py \
+PYTHONPATH=src python scripts/profile_edm_auxiliary_gradients.py \
   --config configs/train_recovered_full_v_axial_edm_triangle_e004.yaml \
   --output reports/experiments/E004_symmetric_triangle_multiplication/gradient_profile_N495_500.json \
   --max-batches 4 \
@@ -327,7 +329,7 @@ PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/pr
 Ten optimizer steps:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/train_diffusion.py \
+PYTHONPATH=src python scripts/train_diffusion.py \
   --config configs/train_recovered_full_v_axial_edm_triangle_e004.yaml \
   --max-optimizer-steps 10
 ```
@@ -335,7 +337,7 @@ PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/tr
 Resume from step 10 to step 11:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/train_diffusion.py \
+PYTHONPATH=src python scripts/train_diffusion.py \
   --config configs/train_recovered_full_v_axial_edm_triangle_e004.yaml \
   --resume-from outputs/recovered_full_b2_v_axial_edm_triangle_e004_preflight/checkpoints/latest.pt \
   --max-optimizer-steps 11
@@ -344,7 +346,7 @@ PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/tr
 Two-thousand-step full-data preflight:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/train_diffusion.py \
+PYTHONPATH=src python scripts/train_diffusion.py \
   --config configs/train_recovered_full_v_axial_edm_triangle_e004.yaml \
   --max-optimizer-steps 2000
 ```
@@ -352,7 +354,7 @@ PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/tr
 Paired step-2000 sampling at N=64,128,256,384,500 using the E002 seed schedule:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/evaluate_generated_ensemble.py \
+PYTHONPATH=src python scripts/evaluate_generated_ensemble.py \
   --config configs/train_recovered_full_v_axial_edm_triangle_e004.yaml \
   --checkpoint outputs/recovered_full_b2_v_axial_edm_triangle_e004_preflight/checkpoints/step_00002000.pt \
   --output-dir reports/experiments/E004_symmetric_triangle_multiplication/step2000_screening \
@@ -369,7 +371,7 @@ used by the calibrated comparison protocol.
 Physical comparison against E002:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/compare_generated_ensemble_experiments.py \
+PYTHONPATH=src python scripts/compare_generated_ensemble_experiments.py \
   --baseline-dir reports/experiments/E002_stochastic_edm_spectral_loss \
   --candidate-dir reports/experiments/E004_symmetric_triangle_multiplication/step2000_screening \
   --output-dir reports/experiments/E004_symmetric_triangle_multiplication/comparison_to_E002_step2000
@@ -430,7 +432,7 @@ The definitive interpretation is recorded in `E004_FINAL_REPORT.md`.
 Historical bounded pilot command:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/analyze_distance_map_repairability.py \
+PYTHONPATH=src python scripts/analyze_distance_map_repairability.py \
   --candidate-dir reports/experiments/E004_symmetric_triangle_multiplication \
   --baseline-dir reports/experiments/E002_stochastic_edm_spectral_loss \
   --real-manifest reports/experiments/E004_symmetric_triangle_multiplication/metrics/real_control_metrics.parquet \
@@ -443,7 +445,7 @@ PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/an
 Historical definitive analysis command:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/analyze_distance_map_repairability.py \
+PYTHONPATH=src python scripts/analyze_distance_map_repairability.py \
   --candidate-dir reports/experiments/E004_symmetric_triangle_multiplication \
   --baseline-dir reports/experiments/E002_stochastic_edm_spectral_loss \
   --real-manifest reports/experiments/E004_symmetric_triangle_multiplication/metrics/real_control_metrics.parquet \
@@ -477,14 +479,14 @@ builder emits a list of subprocess arguments and never uses `shell=True`.
 Dry-run preparation command:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/prepare_distance_af_benchmark.py \
+PYTHONPATH=src python scripts/prepare_distance_af_benchmark.py \
   --config configs/evaluate_distance_af_repairability.yaml
 ```
 
 Synthetic dry-run smoke command:
 
 ```bash
-PYTHONPATH=src /home/simostocco/miniforge3/envs/proteingen/bin/python scripts/prepare_distance_af_benchmark.py \
+PYTHONPATH=src python scripts/prepare_distance_af_benchmark.py \
   --config /tmp/proteingen_distance_af_smoke.yaml
 ```
 

@@ -1,0 +1,8 @@
+# Scientific limitations
+
+- [Split audits](datasets_and_splits.md) identified residual TRAIN–validation relationships and unresolved full polymers. Validation panels were reused. Historical TEST exposure includes at least the scaled E016 event. Later access is incompletely documented. There is no certified family-independent final holdout.
+- [Comparisons](results_and_evidence.md) often involve one seed, differing budgets or changed inputs. Paired intervals reflect the sampled units conditional on fitted models. Goals, prefixes and structural observations from one identity are dependent. Report absolute differences when the reference yield is zero.
+- Historical E012 model CE includes special-token probability mass. The count models assign all probability to residues. Common-support evaluation requires the original logits.
+- Masked prediction, causal likelihood, native-prefix prediction, denoising and free generation answer distinct questions. Never pool them in a single performance ranking. Model output support and protein versus token weighting matter.
+- A distance matrix cannot determine handedness. A plausible Cα trace omits side chains and much of the chemistry. Failed evaluator controls leave designability inconclusive. Proxy satisfaction and filtered yield do not validate RL efficacy, biochemical function, safety, stability or practical protein design.
+- Training environments, data, weights, feature code and external evaluators are incomplete in a clone. The [reproduction tiers](reproducibility.md) describe what can be checked. All scientific interpretations remain pending [final manuscript reconciliation](handoff.md).

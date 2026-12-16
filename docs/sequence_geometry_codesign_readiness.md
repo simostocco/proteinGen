@@ -392,7 +392,7 @@ nohup env PYTHONPATH=src python -u scripts/audit_sequence_data_readiness.py \
   --prior-audit-dir reports/sequence_data_readiness_raw_pilot_250_v2 \
   --prior-forensics-dir reports/sequence_data_readiness_raw_pilot_250_v2_forensics \
   --equivalence-reference-dir reports/sequence_data_readiness_raw_pilot_250_v3 \
-  --output-dir "/mnt/d/Users/Simone Stocco/proteinGen_audits/sequence_data_readiness_raw_pilot_250_compact_v1_v2" \
+  --output-dir "${PROTEINGEN_AUDITS:?Set the external audit directory}/sequence_data_readiness_raw_pilot_250_compact_v1_v2" \
   > logs/sequence_data_readiness_raw_pilot_250_compact_v1_v2.log 2>&1 &
 ```
 
@@ -404,7 +404,7 @@ conda activate proteingen
 PYTHONPATH=src python -u scripts/audit_sequence_data_readiness.py \
   --equivalence-only \
   --equivalence-reference-dir reports/sequence_data_readiness_raw_pilot_250_v3 \
-  --output-dir "/mnt/d/Users/Simone Stocco/proteinGen_audits/sequence_data_readiness_raw_pilot_250_compact_v1" \
+  --output-dir "${PROTEINGEN_AUDITS:?Set the external audit directory}/sequence_data_readiness_raw_pilot_250_compact_v1" \
   --equivalence-report reports/compact_v1_existing_equivalence_after_fix.json
 ```
 
@@ -426,9 +426,9 @@ nohup env PYTHONPATH=src python -u scripts/audit_sequence_data_readiness.py \
   --preprocess-state-db data/full/processed/preprocess_state.sqlite \
   --preprocess-state-db data/full/processed_recovery/preprocess_state.sqlite \
   --checkpoint-frequency 1000 \
-  --storage-projection "/mnt/d/Users/Simone Stocco/proteinGen_audits/sequence_data_readiness_raw_pilot_250_compact_v1_v2/storage_projection.json" \
-  --compact-equivalence-report "/mnt/d/Users/Simone Stocco/proteinGen_audits/sequence_data_readiness_raw_pilot_250_compact_v1_v2/compact_equivalence_report.json" \
-  --output-dir "/mnt/d/Users/Simone Stocco/proteinGen_audits/sequence_data_readiness_raw_full_compact_v1" \
+  --storage-projection "${PROTEINGEN_AUDITS:?Set the external audit directory}/sequence_data_readiness_raw_pilot_250_compact_v1_v2/storage_projection.json" \
+  --compact-equivalence-report "${PROTEINGEN_AUDITS:?Set the external audit directory}/sequence_data_readiness_raw_pilot_250_compact_v1_v2/compact_equivalence_report.json" \
+  --output-dir "${PROTEINGEN_AUDITS:?Set the external audit directory}/sequence_data_readiness_raw_full_compact_v1" \
   > logs/sequence_data_readiness_raw_full_compact_v1.log 2>&1 &
 ```
 
@@ -672,7 +672,7 @@ PYTHONPATH=src python -u scripts/build_sequence_geometry_pairing_manifest.py \
   --processed-manifest data/full/processed_recovery/merged_manifest.parquet \
   --train-manifest data/full/splits_recovered_all_structures/train.parquet \
   --validation-manifest data/full/splits_recovered_all_structures/validation.parquet \
-  --audit-dir "/mnt/d/Users/Simone Stocco/proteinGen_audits/sequence_data_readiness_raw_full_compact_v1" \
+  --audit-dir "${PROTEINGEN_AUDITS:?Set the external audit directory}/sequence_data_readiness_raw_full_compact_v1" \
   --normalization-file data/full/processed_recovery/normalization_train.json \
   --eligibility-policy practical \
   --validate-only \
