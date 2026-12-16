@@ -38,3 +38,6 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[project.scripts]
+proteingen-baselines = "protein_sequence_generation.baselines:main"
