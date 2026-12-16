@@ -8,21 +8,21 @@ version = "0.1.0"
 description = "Protein sequence and geometry generation research: diffusion, equivariance and post-training diagnostics."
 requires-python = ">=3.11"
 dependencies = [
-  "numpy",
-  "pandas",
-  "pyarrow",
-  "torch",
-  "PyYAML",
-  "gemmi",
-  "MDAnalysis",
-  "matplotlib",
-  "seaborn",
-  "tqdm",
-  "tensorboard",
+  "numpy>=1.26",
+  "pandas>=2.0",
+  "pyarrow>=14",
+  "torch>=2.0",
+  "PyYAML>=6.0",
+  "gemmi>=0.6",
+  "MDAnalysis>=2.6",
+  "matplotlib>=3.8",
+  "seaborn>=0.13",
+  "tqdm>=4.66",
+  "tensorboard>=2.16",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

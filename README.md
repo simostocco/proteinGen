@@ -8,21 +8,21 @@ The strongest contribution is the experimental diagnosis: lower reconstruction e
 
 ## Install and run
 
-Use Python 3.11+ in a fresh environment. The commands below target Linux with CPU PyTorch. Dependencies require installation once. The examples then run offline without research weights or datasets. Build from the committed tree in a temporary directory to keep historical package metadata untouched.
+From the repository root, use Python 3.11 or newer. These Linux commands install CPU PyTorch and the package. The examples then run offline without research weights or datasets.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-build_dir=$(mktemp -d)
-git archive HEAD | tar -x -C "$build_dir"
-python -m pip install "$build_dir[dev]"
+python -m pip install .
 python -m pip check
 proteingen-baselines examples/sequence/train.csv examples/sequence/evaluate.csv
 proteingen-geometry examples/geometry/valid.csv
 proteingen-geometry examples/geometry/invalid.csv
 python examples/historical_e012/reaggregate.py
 ```
+
+For development, use `python -m pip install -e '.[dev]'` in the same environment and follow the [CPU checks](docs/publication/academic_validation.md). [pyproject.toml](pyproject.toml) defines package dependencies. The requirements files mirror minimum versions for historical workflows. The [E007 environments](environment/) document specific research runs.
 
 [Input formats and expected outputs](examples/README.md) cover four sequence baselines, canonical-support scoring, recorded E012 metrics and Cα diagnostics. The invalid triangle demonstrates a diagnostic failure in a readable matrix. The synthetic examples test software only.
 
