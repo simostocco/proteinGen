@@ -1,6 +1,6 @@
 # Experiment map and evidence boundaries
 
-All findings await comparison with the definitive manuscript. See [measurements and qualifications](results_and_evidence.md), [population definitions](datasets_and_splits.md) and [model registry](architecture.md).
+Use this map to find the research question, implementation and outcome for each experiment. See [measurements and qualifications](results_and_evidence.md), [population definitions](datasets_and_splits.md) and [model registry](architecture.md).
 
 Start with the [E016 implementation](architecture.md#e016-scaled-comparison), [forward pass](../examples/README.md#e016-forward-pass) and [matched outcomes](results_and_evidence.md#e016-selection-versus-evaluation). The chronology below explains the controls and the later RL work.
 
@@ -14,7 +14,7 @@ E011 removed geometry to isolate residue context. E012 removed right-hand contex
 
 See the [script guide](../scripts/README.md) for historical entry points and the [examples](../examples/README.md) for supported tools.
 
- The detailed [historical timeline](experiment_timeline.md) remains unchanged. An experiment number names a research question, not one accepted model. The [branch inventory](publication/branches.md) pins all inspected tips; [file provenance](publication/integration_sources.json) identifies every selected import.
+The [historical timeline](experiment_timeline.md) includes runs and variants within each experiment. The [branch inventory](publication/branches.md), [source records](publication/integration_sources.json) and [E016 file hashes](publication/e016_sources.json) identify the original revisions.
 
 | Experiment | Question / architecture | Executed evidence and interpretation | Authoritative location |
 |---|---|---|---|
@@ -34,7 +34,7 @@ See the [script guide](../scripts/README.md) for historical entry points and the
 | E013 | Unconditional equivariant coordinate denoiser | Implemented/trained; bounded v-only result closes failed structural gates. | [Denoiser](../src/protein_distance_diffusion/models/e013_unconditional_equivariant_denoiser.py), [report](e013_unconditional_equivariant_denoiser.md); `e013_unconditional_se3_coordinate_generator_v1`. |
 | E014 | Coordinate capacity scale-up | Implemented and evaluated under recorded exposure; exposure and hardware contention complicate interpretation. | [Capacity model](https://github.com/simostocco/proteinGen/blob/053ec32dd256349a6ff8504a0f796167f5c1c727/src/protein_distance_diffusion/models/e014_capacity.py), later matched E007 branch. |
 | E015 | Typed multiscale parity and self-conditioning | Implemented/trained/evaluated; local polymer improvement, immature global folds. | [Parity model](../src/protein_distance_diffusion/models/e015_multiscale_parity_denoiser.py), [durable evaluation](e015_latest_evaluation_20261012.md); `e015_integrated_multiscale_parity_selfconditioned_v1`. Selected model/loss/EMA/PCGrad/self-conditioning primitives on integration branch. |
-| E016 | Joint autoregressive amino acids and signed internal geometry; BC/SAC foundations and reward audits | Scaled S1/S2/J1/J2 and later continuations ran. Better native-prefix likelihood does not imply improved free generation; +30k continuation rejected. Biological reward reliability is not certified. | [Scaled source and contracts](architecture.md#e016-scaled-comparison), [J1 continuation report](results/e016_global_pretraining.md); E016 branch family. Selected contracts, builder, action density and SAC targets on integration branch. |
+| E016 | Joint autoregressive amino acids and signed internal geometry; BC/SAC foundations and reward audits | Scaled S1/S2/J1/J2 and later continuations ran. Better native-prefix likelihood does not imply improved free generation; +30k continuation rejected. Biological reward reliability is not certified. | [Scaled source and contracts](architecture.md#e016-scaled-comparison), [J1 continuation report](results/e016_global_pretraining.md); [models and geometry](../src/protein_joint_sac/) and [training and evaluation snapshots](../research/e016/). |
 | E017 | Frozen-reference constrained geometry post-training | R3 ran 5,000 updates/80,000 attempts; the original evaluation failed and the repaired analysis retained NO-GO. Expanded V9.5 validation supports some yield gains, not independent replication or established meaningful goal control. V9.6 stopped asymmetrically. | [R3 source](https://github.com/simostocco/proteinGen/tree/91576ff071bd42a07f4306bc315b496d22d5a3bf); [V9.5](results/e017_v95_validation.md), [V9.6](results/e017_v96_recommendation.md). |
 
 ## Latest E017 state

@@ -1,29 +1,49 @@
 # ProteinGen
 
-**E016 asks whether observed Cα geometry helps predict the next residue and its local structure.** Run the [joint Transformer on CPU](examples/README.md#e016-forward-pass) with `python examples/e016/forward.py` after [installation](#install-and-run). It uses initialized J1 and J2 weights and a synthetic prefix. No external chemistry module, dataset or checkpoint is required.
+ProteinGen investigates how protein sequence and three-dimensional structure inform each other. Its central experiment, **E016**, asks whether a Transformer can predict the next amino acid more accurately when it sees the shape of the backbone so far. It also tests how well the model predicts the next step along that backbone.
 
-On the [matched TEST panel](docs/results_and_evidence.md#e016-selection-versus-evaluation), selected J1 and J2 recorded amino-acid negative log likelihoods of 2.832710 and 2.834547, versus 2.871509 for sequence-only S1. Lower is better. Both joint models saw native prefix coordinates. This single-seed result concerns conditional prediction. A later J1 continuation improved validation likelihood and failed its generation safeguard.
+The project brings together joint and sequence-only models, tools for evaluating sequence probabilities and backbone geometry, and the [research record from E000 to E017](docs/research_progression.md).
 
-ProteinGen asks how much a sequence model learns beyond amino-acid frequencies and short contexts, how to improve local geometry without losing global structure, and whether better predictions lead to better generation.
+[Run the CPU example](#install-and-run) · [Explore the architecture](docs/architecture.md#e016-scaled-comparison) · [Read the results](#selected-experimental-results)
 
-Across E000–E017, better reconstruction, native-prefix likelihood or filtered reward sometimes accompanied failures in free generation. ProteinGen is **not a validated biological protein design system**. The experiments establish no wet-lab function, stability or safety.
+## E016 Joint Sequence–Structure Modeling
 
-## What can I run?
+Residues far apart in a sequence can be neighbors in space. E016 tests whether a model can use those spatial relationships alongside the order of the amino acids.
 
-| Task | Interface | Required inputs |
+At each step, the model sees the residues already observed (the *prefix*) and the target sequence length. The joint models also see the positions of the prefix’s alpha-carbon atoms (Cα). They make two predictions.
+
+1. **Which residue comes next?** The model assigns a score to each of the 20 standard amino acids.
+2. **Where does its Cα lie?** Given a residue choice, the model predicts a distribution over the next distance, bend angle and signed torsion. Each quantity becomes available once the prefix has enough atoms to define it.
+
+During evaluation, the joint models receive measured prefix coordinates and the correct next residue for the geometry calculation. In free generation, a model must build on its own earlier choices. This distinction matters because errors can accumulate even when individual predictions are accurate.
+
+## Architecture
+
+All four models use an eight-layer Transformer with eight attention heads and a hidden width of 352. The joint models use distances and relative orientations to adjust how strongly each position attends to the others.
+
+| Model | Input beyond sequence and length | What the comparison tests |
 |---|---|---|
-| Run J1 and J2 on a literal prefix | [CPU example](examples/e016/forward.py) and [scaled actors](src/protein_joint_sac/models/scaled.py) | Included synthetic coordinates and labels |
-| Compare four sequence baselines | `proteingen-baselines` | TRAIN and evaluation CSVs |
-| Score a model on full and canonical output supports | [Python scoring API](examples/README.md#compare-count-models) | Aligned logits and residue targets |
-| Reaggregate historical E012 scores | [Standalone Python example](examples/README.md#reaggregate-historical-e012-records) | Included score tables |
-| Diagnose a Cα distance matrix | `proteingen-geometry` | Square CSV in ångströms |
-| Inspect joint-model numerical contracts | [CPU tests](tests/test_joint_contracts.py) | Development dependencies |
-| Check selected J1/J2 states | [Conditional CPU example](examples/README.md#e016-forward-pass) | Authorized original checkpoint, hash verified locally |
-| Replay training, historical evaluations or RL | [Experimental workflows](scripts/README.md) | External data, model states and matching runtime |
+| **S1** | None | Sequence-only baseline trained on proteins eligible for the joint study |
+| **S2** | None | Effect of training on a broader set of sequences |
+| **J1** | Observed Cα coordinates | Contribution of prefix geometry relative to S1 |
+| **J2** | Observed Cα coordinates and residue chemistry descriptors | Contribution of explicit chemistry features relative to J1 |
+
+The [model factory](src/protein_joint_sac/models/scaled.py) builds all four variants. The [architecture guide](docs/architecture.md#e016-scaled-comparison) explains the features and training objectives. The [original configurations](configs/e016_scaled10m/FROZEN.json) list the settings for each model.
+
+## Available components
+
+| Component | How to start | Additional assets |
+|---|---|---|
+| **E016 CPU demonstration** | [Run J1 and J2](examples/README.md#e016-forward-pass) on four synthetic residues and inspect both outputs | None. The weights are initialized and untrained. |
+| **E016 trained inference** | [Load a selected checkpoint](examples/README.md#optional-checkpoint-inference) to evaluate the same prefix | An authorized local copy of a selected J1 or J2 checkpoint. Weights are not included. |
+| **Sequence evaluation** | [Compare four statistical baselines](examples/README.md#compare-count-models) or [score model outputs](examples/README.md#score-model-outputs) over a common amino-acid vocabulary | Example CSVs included. Neural scoring requires logits and targets. |
+| **E012 score analysis** | [Recalculate aggregate metrics](examples/README.md#reaggregate-historical-e012-records) from recorded per-protein scores | Included tables and the Python standard library |
+| **Cα geometry diagnostics** | [Check a distance matrix](examples/README.md#diagnose-one-cα-distance-matrix) for symmetry, local distances, triangle violations and Euclidean consistency | Example matrices included |
+| **Historical experiments** | [Find implementations and reports](docs/research_progression.md#experiment-index) by experiment number | Repeating a run may require its original datasets, weights, hardware and software environment |
 
 ## Install and run
 
-From the repository root, use Python 3.11 or newer. These Linux commands install CPU PyTorch and the package. The examples then run offline without research weights or datasets.
+Use Python 3.11 or newer. From the repository root on Linux, create a virtual environment and install the CPU build of PyTorch and the project.
 
 ```bash
 python -m venv .venv
@@ -31,84 +51,70 @@ source .venv/bin/activate
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install .
 python -m pip check
+```
+
+Run the joint models offline.
+
+```bash
 python examples/e016/forward.py
+```
+
+Expect two JSON records labeled `initialized seed 42`, one for J1 and one for J2. Each contains 20 residue scores, geometry distribution parameters and a mask indicating which quantities are defined. **These numbers demonstrate the model interface. They have no trained predictive meaning.**
+
+Try the other tools with the included examples.
+
+```bash
 proteingen-baselines examples/sequence/train.csv examples/sequence/evaluate.csv
 proteingen-geometry examples/geometry/valid.csv
 proteingen-geometry examples/geometry/invalid.csv
 python examples/historical_e012/reaggregate.py
 ```
 
-For development, use `python -m pip install -e '.[dev]'` in the same environment and follow the [CPU checks](docs/publication/academic_validation.md). [pyproject.toml](pyproject.toml) defines package dependencies. The requirements files mirror minimum versions for historical workflows. The [E007 environments](environment/) document specific research runs.
-
-[Input formats and expected outputs](examples/README.md) cover four sequence baselines, canonical-support scoring, recorded E012 metrics and Cα diagnostics. The invalid triangle demonstrates a diagnostic failure in a readable matrix. The synthetic examples test software only.
-
-## Reading guide
-
-- **E016 joint learning** · [Implementation, features and objectives](docs/architecture.md#e016-scaled-comparison), [frozen settings](configs/e016_scaled10m/FROZEN.json) and [selection versus evaluation](docs/results_and_evidence.md#e016-selection-versus-evaluation)
-- **Sequence controls** · [E011 masked context and E012 causal prediction](docs/research_progression.md) isolate what can be learned from residues alone.
-- **Structural modelling** · [E000–E010 and E013–E015](docs/architecture.md) trace the move from distance matrices to local and global coordinate objectives.
-- **Exploratory RL** · [E017 constrained geometry](docs/results_and_evidence.md#e017-constrained-geometry) separates filtered yield from policy efficacy.
-
-- [Research progression E000–E017](docs/research_progression.md) and [results with provenance](docs/results_and_evidence.md)
-- [Architecture, feature registry and full J1/J2 source links](docs/architecture.md) and [dataset lineage](docs/datasets_and_splits.md)
-- [Reproducibility tiers](docs/reproducibility.md), [CPU validation](docs/publication/academic_validation.md) and [limitations](docs/limitations.md)
-- [Contributor handoff and pending evidence checks](docs/handoff.md)
-
-**Scientific reconciliation is pending.** The definitive Version 3 report and final methodology output archives were unavailable. Results below come from retained records. Historical training, checkpoint inference and reinforcement learning remain research workflows.
+The invalid matrix deliberately violates a triangle inequality. The [examples guide](examples/README.md) explains the input formats and expected diagnostics.
 
 ## Research progression
 
-```mermaid
-flowchart TD
-    D[Experimental structures and amino-acid sequences] --> S[Audited identities, masks and split manifests]
-    S --> M[E000–E004: distance-matrix diffusion]
-    S --> Q[E005–E006: sequence and geometry co-design]
-    S --> C[E007–E010: coordinate diffusion and refinement]
-    S --> L[E011–E012: masked context and causal RoPE controls]
-    C --> P[E013–E015: multiscale equivariant coordinate denoising]
-    Q --> J[E016: joint autoregressive AA and internal geometry]
-    L --> J
-    P --> J
-    J --> R[E017: frozen reference, geometry policy and constrained post-training]
-    M --> E[Geometry, likelihood and generation evaluation]
-    L --> E
-    P --> E
-    R --> E
-```
+| Experiments | Research question and approach |
+|---|---|
+| E000–E004 | Can diffusion produce consistent Cα distance matrices? These studies tested symmetry, local distances and geometric constraints. |
+| E005–E010 | Can sequence information and direct coordinate modeling improve backbone geometry? Controlled refinements compared local accuracy with global alignment. |
+| E011–E012 | How much does sequence context contribute? Masked prediction used surrounding residues, while causal prediction used only preceding residues and was compared with count models. |
+| E013–E015 | Can models that respect rotations and translations recover structure at several scales? These experiments examined local backbone quality, handedness and overall shape. |
+| **E016** | Can one model learn both residue probabilities and local structure? The four-model comparison separates sequence coverage, observed geometry and chemistry features. |
+| E017 | Can reinforcement learning steer generated geometry toward specified goals? Evaluations distinguished the quality of raw samples from the yield after filtering. |
 
-Arrows describe research lineage, not one end-to-end executable model. E010 is reflection-inclusive E(3)/O(3)-equivariant; distances alone cannot encode handedness. E015 uses scalar, polar-vector, pseudoscalar and axial-vector states with an O(3)-typed trunk and an SO(3)-only chiral output. Its local/global multiscale graph and self-conditioning address different limitations from the sequence models. E016/E017 use discrete amino acids and continuous distance/angle/signed-torsion actions; proxy-reward improvement is separate from biological validity.
+## Selected experimental results
 
-## Selected evidence
+The E016 comparison used a common test panel of **320 protein identities and 1,280 prefixes**. The table shows amino-acid negative log likelihood at the checkpoint selected for each model. Lower values indicate more probability assigned to the observed next residue.
 
-**Generalization is unresolved.** A retrospective check found TRAIN relationships for 4,676 of 23,307 E012 validation rows using retained and reconstructed full sequences. No identities met the strict full-scope certification rule. See the [split audit](docs/datasets_and_splits.md) before comparing scores.
+| Model | Selected training update | Test loss (nats per residue) |
+|---|---:|---:|
+| S1 | 7,500 | 2.871509 |
+| S2 | 10,000 | 2.862293 |
+| J1 | 10,000 | 2.832710 |
+| J2 | 10,000 | 2.834547 |
 
-| Study | What the records support | Boundary of the claim |
-|---|---|---|
-| E000–E004 distance diffusion | Geometric regularizers improve selected matrix consistency metrics; E000/E001 strict geometry acceptance was 0/375. | Compared histories differ; matrix consistency does not establish a valid backbone. |
-| E007–E010 coordinate refinement | E010 Phase 4B improved aligned RMSD by about 1.25% with local regression. Phase 4C improved mean local error by 10.510% and aligned Cartesian error by 0.314% over a matched control. | 364 updates per arm and 320 development identities in 4C. The longest stratum regressed 0.5706% and the legacy slope check failed. |
-| E011–E012 sequence controls | The masked pilot was inconclusive. Causal cross-entropy worsened on both panels from 5,000 to 10,000 updates. | On the panel named “independent”, final full-output CE exceeded the bigram CE by 0.008007 nats. The supports differ. A separate warm-start run had a different history. |
-| E015 multiscale/parity | Recorded same-start adjacent-valid fraction increased 63.260% → 83.783%; local descriptors improved across five lengths. | Twenty primary raw samples; weak evidence of consistent global fold formation. N=192 descriptor energy 4.459 remains above the real-real floor 0.662. |
-| E016 scaled comparison | S1 used sequence alone on joint-eligible identities. S2 expanded sequence coverage. J1 added prefix geometry and J2 enabled chemistry features. | Single seed. Native coordinates inform the joint models. S2 selection and matched evaluation used distinct panels. |
-| E016 J1 continuation | 30,000 additional real-PDB updates; native-prefix-conditioned validation PPL 15.865763 → 15.733081. | Generation safeguard failed; candidate not promoted. This PPL is not an unconditional sequence-only metric. |
-| E017 constrained geometry RL | V9.5 expanded validation found filtered K1/K8 yield gains. | Raw K1 and meaningful goal specificity were not established; original promotion failed. Validation was previously exposed. V9.6 arms stopped at 500/250 updates; no equal-budget causal advantage. |
+Both joint models had lower residue loss than the sequence controls on this panel. J2 had lower mean geometry loss than J1 and slightly higher residue loss. Each model used one training seed. S2 used a broader training population and a separate validation panel for checkpoint selection. See the [evaluation protocol and full measurements](docs/results_and_evidence.md#e016-selection-versus-evaluation).
 
-For denominators, checkpoints and qualifications see the [experiment map](docs/research_progression.md), [E015 report](docs/e015_latest_evaluation_20261012.md), [E016 report](docs/results/e016_global_pretraining.md), [E017 validation](docs/results/e017_v95_validation.md). V9.7 [engineering qualification](docs/results/e017_v97_engineering.md) and subsequent [initialization admission](docs/results/e017_v97_admission.md) are distinct stages; neither report establishes production efficacy. The [later arm A training record](docs/results_and_evidence.md) leaves the paired comparison unresolved.
+The [J1 follow-up](docs/results/e016_global_pretraining.md) illustrates the distinction between prediction and generation. Further training improved validation perplexity from 15.865763 to 15.733081, but the resulting model failed the free-generation evaluation.
 
-## What is on this branch
+Other experiments found similar limits to what a single metric can show. [E010](docs/results_and_evidence.md#representation-and-sequence-controls) improved local accuracy more than global alignment. E012 prediction loss rose on both evaluation panels between 5,000 and 10,000 updates. [E017](docs/results_and_evidence.md#e017-constrained-geometry) increased filtered yield in some settings without establishing reliable control over the requested geometry.
 
-- [Distance diffusion](src/protein_distance_diffusion/diffusion/) and [models](src/protein_distance_diffusion/models/): historical baselines, coordinate refinement, and selected E013/E015 denoiser components.
-- [Sequence models](src/protein_sequence_generation/): independent causal Transformer plus E011 masked-context and E012 diagnostic utilities.
-- [E016 source](src/protein_joint_sac/) includes both actor families, prefix batching, signed Cα construction and densities. [Training and evaluation snapshots](research/e016/) preserve historical control flow for inspection.
-- [Tests](tests/), [configurations](configs/), original reports and an [integration provenance ledger](docs/publication/integration_sources.json).
+## Documentation and reproducibility
 
-Implemented, trained, evaluated and proposed are separate statuses in the [experiment map](docs/research_progression.md). Coupled E014/E015 runtime controllers, the full E016 execution environment and oracle systems and E017 production campaigns remain on their [original branches](docs/publication/branches.md). No snapshot or experiment was merged wholesale.
+- The [dataset guide](docs/datasets_and_splits.md) describes sequence identity, structural observations and checks for related proteins across splits.
+- The [evidence register](docs/results_and_evidence.md) connects measurements to source revisions, evaluation populations and unsuccessful experiments.
+- The [reproducibility guide](docs/reproducibility.md) distinguishes offline software checks, recalculation from recorded scores and experiments requiring external assets.
+- The [CPU validation report](docs/publication/academic_validation.md) describes the tests and checkpoint comparisons. To run the portable suite, install development dependencies with `python -m pip install '.[dev]'` and run `bash scripts/check_portable.sh`.
 
-## Methodology and limitations
+## Scientific scope and limitations
 
-Evaluation separates teacher-forced/native-prefix likelihood, noisy-input reconstruction, free generation, and filtered-controller outcomes. Split/identity provenance, train-only calibration, immutable checkpoints, paired comparisons and explicit failure gates are part of the research. Bootstrap intervals are conditional on the sampled identities and fitted model; they do not establish independence across protein families or training seeds. Later E017 records explicitly mark historical TEST access as unknown; this repository does not certify an untouched final test set.
+Related sequences across splits, repeated use of evaluation data and single-seed comparisons limit claims about generalization to new protein families. Cα coordinates describe a backbone trace and omit atom-level interactions. [Scientific limitations](docs/limitations.md) discusses these constraints in detail.
 
-Most later comparisons are bounded, sometimes use one training seed, and depend on private local artifacts. Development reuse limits independent confirmation. Cα geometry omits side chains and chemistry. Finite samples, novelty, language-model likelihood and fold-prediction confidence cannot substitute for experimental validation. Proposed future work is identified as proposed, never counted as an executed result.
+**Computational evaluation does not establish experimentally validated protein function or stability.**
 
-## License and provenance
+## License and references
 
-Original project code is MIT licensed; derived modules retain separate [third-party notices](THIRD_PARTY_NOTICES.md). ProteinMPNN/ProGen2 architecture compatibility does not grant a license to their weights or external datasets. The release adds synthetic fixtures and selected score columns. External weights and biological datasets remain separate. The [publication audit](docs/publication/audit.md) records what was checked and what remains uncertain. Original experiment history and the [2026-11-16 snapshot](https://github.com/simostocco/proteinGen/tree/2030c692e6ebb90ddff05a91746f29978217ca65) are preserved.
+Original code is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for source attribution and separate terms. External datasets and model weights are excluded.
+
+For work building on ProteinGen, cite the experiment identifier, the [original implementation revision](docs/architecture.md) and the [evaluation record](docs/results_and_evidence.md) for the comparison you use.

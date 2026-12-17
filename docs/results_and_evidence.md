@@ -1,6 +1,6 @@
 # Results and evidence register
 
-**Pending manuscript reconciliation for every scientific claim.** These are observations from source records. Neither definitive ZIP was available for figure, table, population or conclusion checks. Follow the [experiment index](research_progression.md) for all E000–E017 branches, the [selected imports](publication/integration_sources.json) for original report digests and the [external inventory](publication/external_evidence.json) for local evidence fingerprints, including E007 and E010 records held outside Git. External fingerprints let a holder verify the source bytes. They do not reproduce the experiment.
+The tables below summarize recorded experiments. Each comparison depends on its evaluation population, input features and checkpoint selection rule. Follow the [experiment index](research_progression.md) for all E000–E017 branches, the [selected imports](publication/integration_sources.json) for original report digests and the [external inventory](publication/external_evidence.json) for local evidence fingerprints, including E007 and E010 records held outside Git. External fingerprints let a holder verify the source bytes. They do not reproduce the experiment. See [evidence limitations](handoff.md#pending-evidence-reconciliation) for the status of manuscript comparisons.
 
 ## Representation and sequence controls
 
