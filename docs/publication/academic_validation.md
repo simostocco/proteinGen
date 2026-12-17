@@ -27,7 +27,7 @@ The local CPU run on the cleanup candidate following `b3b0acb` passed **120 test
 - The [ledger](integration_sources.json) identifies 26 byte-identical Git imports, 11 documented adaptations and seven report or figure files. The J1 report copy omits two directory prefixes. Its source hash and release hash are recorded separately.
 - The [external inventory](external_evidence.json) now covers 40 records. Verification against private evidence and historical Git objects was performed locally. CI only needs the release checkout.
 
-The earlier cleanup performed no model training, GPU evaluation or checkpoint inference. [Manuscript reconciliation](../handoff.md) remains pending.
+The earlier cleanup performed no model training, GPU evaluation or checkpoint inference. [Manuscript reconciliation](../reproducibility.md#pending-evidence-reconciliation) remains pending.
 
 ## Earlier integration record · 2026-12-16
 
@@ -53,4 +53,4 @@ A fresh Linux virtual environment excluded system site packages. Installed the C
 - All four [historical JSON fingerprints](../../examples/historical_e012/sources.json) and four derived CSV fingerprints matched. All 8,192 rows agreed numerically in each projected column. All 23 [external evidence fingerprints](external_evidence.json) matched. The 18 unique pinned GitHub targets in the release guides resolved against privately restored Git objects. This checks object identity locally, not network availability.
 - The scaled selection seal matched the recorded TEST event and protocol. The four S2 panel hashes were distinct. Both local J1/J2 checkpoint byte hashes agreed with [frozen selections](scaled_e016.json). No checkpoint was loaded.
 
-The full historical suite, training, GPU behavior, inference compatibility, external evaluators and raw experiment replication were outside this check. [Manuscript reconciliation](../handoff.md) remains pending.
+The full historical suite, training, GPU behavior, inference compatibility, external evaluators and raw experiment replication were outside this check. [Manuscript reconciliation](../reproducibility.md#pending-evidence-reconciliation) remains pending.

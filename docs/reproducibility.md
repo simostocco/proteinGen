@@ -41,3 +41,21 @@ The loader checks the file hash against the [selection record](publication/scale
 E014 and E015 depend on their original storage and recovery procedures. E016 training and E017 reinforcement learning require additional chemistry definitions, data checks and run-specific records. The [historical workflows](../scripts/README.md) and [baseline guide](baseline_usage.md) describe these environments. The [earlier validation report](publication/validation.md) documents a separate set of checks.
 
 PDB observations, UniRef data, AlphaFold outputs and pretrained weights have separate terms. The source license grants no rights to those assets. Repeating an earlier evaluation cannot turn a previously used dataset into an independent test.
+
+## Contributing
+
+Trace the synthetic prefix through the [forward example](../examples/e016/forward.py), from `scaled_model` to `logits` and `geometry_distribution`. Run the relevant test first, then the [portable suite](#check-the-implementation). Report the commands, available assets and scope of each check. Inspect historical launchers before use because they may start training or write results.
+
+| Task | Start here | Check your change |
+|---|---|---|
+| Inspect a joint or sequence-only model | [Model factory](../src/protein_joint_sac/models/scaled.py) and [prefix encoder](../src/protein_joint_sac/models/dense_geometry_attention.py) | [E016 tests](../tests/test_e016_scaled.py) compare individual prefixes with padded batches and check the geometry masks. |
+| Study an additional input feature | [Residue descriptors](../src/protein_joint_sac/chemistry/residues.py) and [batch features](../src/protein_joint_sac/models/batched_bc.py) | Check both execution paths, preserve the original feature order and test that future residues cannot enter the prefix. |
+| Compare sequence scores | [Count baselines](../src/protein_sequence_generation/baselines.py) and [probability normalization](../src/protein_sequence_generation/common_support.py) | Use [hand-counted examples](../tests/sequence/test_baselines.py). Specify the vocabulary and whether proteins or residues receive equal weight. |
+
+## Preserving research evidence
+
+Keep original reports intact. Record new analyses separately with the command, revision, configuration, input hashes, split, seed, checkpoint rule and evaluation population. For generation, report attempts, completions and filtered samples separately. Keep credentials, private paths, datasets and weights out of commits.
+
+## Pending evidence reconciliation
+
+Comparison with the final manuscript remains incomplete. Cite the recorded measurements and distinguish differences in populations, metrics and protocols when comparing sources.

@@ -2,7 +2,20 @@
 
 ## E016 scaled comparison
 
-E016 models the next step along a protein chain. It first predicts the next residue from the observed prefix. Given a residue choice, it predicts where the next alpha carbon (Cα) lies relative to the preceding atoms. This factorization lets the same sequence prediction task serve as a control for the joint model.
+All four Transformers predict the next residue from the observed sequence prefix and target length. J1 and J2 also use the observed backbone. A second prediction conditioned on the next residue describes where its alpha carbon (Cα) lies.
+
+```mermaid
+flowchart LR
+    P["Prefix sequence<br/>and target length"] --> S["S1 / S2<br/>Sequence Transformer"]
+    P --> J["J1 / J2<br/>Geometry-aware Transformer"]
+    G["Prefix Cα coordinates"] --> J
+    C["Residue chemistry<br/>J2 only"] --> J
+    S --> R["Next-residue probabilities"]
+    J --> R
+    J --> H["Geometry head"]
+    A["Next residue<br/>observed or chosen"] --> H
+    H --> O["Distance, bend and<br/>torsion distributions"]
+```
 
 ### Four models, three comparisons
 
