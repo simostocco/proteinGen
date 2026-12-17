@@ -1,29 +1,43 @@
-# Reproducibility and execution boundaries
+# Reproducing ProteinGen results
 
-## What can be reproduced?
+## Start with the included examples
 
-| Goal | What you need | What the result means |
-|---|---|---|
-| Run the [CPU examples](../examples/README.md) | [Installed package](../README.md#install-and-run) and included fixtures | Checks the initialized E016 architecture, statistical baselines and geometry diagnostics. |
-| Recalculate [E012 scores](../examples/README.md#reaggregate-historical-e012-records) | Standard library and four included score tables | Recovers aggregate metrics from recorded scores without rerunning the neural model. |
-| Inspect [E016 training and evaluation](results_and_evidence.md#e016-selection-versus-evaluation) | [Selected checkpoints and panel identifiers](publication/scaled_e016.json), [configurations](../configs/e016_scaled10m/FROZEN.json) and [original code](architecture.md#e016-scaled-comparison) | Documents the measurements and selection rules. Independent verification of file hashes requires the original files. |
-| Run [trained J1 or J2 inference](../examples/README.md#optional-checkpoint-inference) | One of the two verified external checkpoints | Tests the selected model on the example prefix. Repeating the test panel requires the original data and evaluator. |
-| Repeat training or evaluation | Original datasets, software environment and hardware, plus model states where required | Experimental workflows with run-specific dependencies. |
+From a clean checkout, follow the [CPU installation instructions](../README.md#install-and-run). Run these commands from the repository root.
 
-## From a clean source clone
+```bash
+python examples/e016/forward.py
+python examples/historical_e012/reaggregate.py
+```
 
-Follow the [installation instructions](../README.md#install-and-run) and run the [portable checks](publication/academic_validation.md). Synthetic CPU tests cover tokenization, causal masks, context controls, denoiser shape/padding, rotational/reflection behavior, parity types, self-conditioning, PCGrad, signed internal-coordinate round trips, action densities and terminal SAC targets. They do not train a research model or call external folding services.
+The first command exercises the full J1 and J2 architectures with initialized weights on a synthetic prefix. Expect two JSON records with 20 residue scores and three pairs of geometry parameters. These outputs verify the interface. They cannot establish prediction quality.
 
-The [E016 source ledger](publication/e016_sources.json) binds the model and loader to their execution revision. Earlier imports are listed with exact original commits in [integration_sources.json](publication/integration_sources.json). The E011 and E012 configurations document the settings used in the original experiments.
+The second command recomputes E012 statistics from four tables of recorded per-protein scores. It checks row counts and file hashes before reporting results. This calculation uses the Python standard library. Comparing probabilities after excluding special tokens would require the original model logits.
 
-## To reproduce the research numbers
+## Check the implementation
 
-You need the exact external data release, accepted identity/observation manifests, split definitions, missing-residue masks, normalization statistics, checkpoint and optimizer lineage, evaluator revision and random seeds. Follow the experiment's original branch rather than mixing later model, loader and reward versions. The repository does not include these payloads or promise their availability. The baseline [usage guide](baseline_usage.md) explains historical preprocessing/training commands; those commands are not part of the verified clean-clone test procedure.
+```bash
+python -m pip install '.[dev]'
+bash scripts/check_portable.sh
+```
 
-PDB observations, UniRef corpora, AlphaFold outputs and pretrained models have their own provenance and terms. A code license does not license those assets. No new dataset acquisition or redistribution is performed here. Later E016 practical split limitations and E017 validation reuse must remain part of interpretation; TEST independence has not been established.
+The [portable suite](../scripts/check_portable.sh) checks dependencies, lint, documentation links and file hashes. It tests sequence scoring, geometry calculations, attention masks, padding, coordinate transformations and E016 losses. It also runs the installed commands outside the source directory. Use the script to reproduce the [CPU validation](publication/academic_validation.md). The full historical test collection has additional data and runtime requirements.
 
-## Historical environments
+## Evaluate a trained checkpoint
 
-E014 and E015 training depends on the original data layout and recovery procedures. E016 training and E017 reinforcement learning also rely on external chemistry definitions, data checks and run-specific records. See the [experiment index](research_progression.md) for the corresponding implementations and the [branch inventory](publication/branches.md) for historical snapshots.
+The [optional example](../examples/README.md#optional-checkpoint-inference) accepts an authorized copy of either selected J1 or J2 checkpoint. Set `CHECKPOINT` to the original local file path.
 
-The [validation record](publication/academic_validation.md) distinguishes offline software tests from local checkpoint comparisons. The [earlier validation report](publication/validation.md) describes the November environment.
+```bash
+python examples/e016/forward.py --checkpoint "$CHECKPOINT"
+```
+
+The loader checks the file hash against the [selection record](publication/scaled_e016.json) before loading on CPU. It verifies the configuration, geometry version, update number, chemistry buffer and model state. This runs the same synthetic example with trained weights. The full TEST comparison requires the evaluation panels and original structures.
+
+## Reproduce an experiment
+
+1. Locate the experiment in the [index](research_progression.md). Use its exact source revision and configuration. The [E016 manifest](publication/e016_sources.json) and [earlier source records](publication/integration_sources.json) distinguish original files from portable adaptations.
+2. Check the [dataset definition](datasets_and_splits.md), sequence and observation assignments, masks, training statistics and [external file hashes](publication/external_evidence.json). Record missing prerequisites before attempting a run.
+3. Match the evaluation code, random seeds, checkpoint selection rule, input features and aggregation unit. Compare the same population at the same training budget. For E016, distinguish the broader S2 panel from the shared panel. Report results against the [recorded measurements](results_and_evidence.md).
+
+E014 and E015 depend on their original storage and recovery procedures. E016 training and E017 reinforcement learning require additional chemistry definitions, data checks and run-specific records. The [historical workflows](../scripts/README.md) and [baseline guide](baseline_usage.md) describe these environments. The [earlier validation report](publication/validation.md) documents a separate set of checks.
+
+PDB observations, UniRef data, AlphaFold outputs and pretrained weights have separate terms. The source license grants no rights to those assets. Repeating an earlier evaluation cannot turn a previously used dataset into an independent test.
