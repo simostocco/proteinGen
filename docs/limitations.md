@@ -12,4 +12,4 @@ A Cα trace places one point at the alpha carbon of each residue. It captures th
 
 ## What can be reproduced
 
-The offline examples use synthetic inputs or recorded scores. Recalculating the original E012 scores over a different vocabulary requires the original model outputs. Repeating a historical experiment requires its original data, split assignments, configuration, software environment and evaluation procedure. Trained inference also requires the matching checkpoint. The [reproducibility guide](reproducibility.md) covers these requirements and [remaining manuscript checks](reproducibility.md#pending-evidence-reconciliation).
+The offline examples use synthetic inputs or recorded scores. Recalculating the original E012 scores over a different vocabulary requires the original model outputs. Repeating a historical experiment requires its original data, split assignments, configuration, software environment and evaluation procedure. Trained inference also requires the matching checkpoint. The [reproducibility guide](reproducibility.md) covers these requirements and [the manuscript comparison](reproducibility.md#pending-evidence-reconciliation).

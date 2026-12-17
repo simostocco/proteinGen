@@ -54,14 +54,8 @@ Trace the synthetic prefix through the [forward example](../examples/e016/forwar
 
 ## Preserving research evidence
 
-Keep original measurements and reports intact. Record new analyses separately with the command, source revision, configuration, input hashes, split, random seed, selection rule and denominator. For generation, distinguish attempts, completed samples and filtered outcomes. Keep private machine paths, credentials, data and weights out of commits.
-
-The [E016 file manifest](publication/e016_sources.json) and [source records](publication/integration_sources.json) use `source_sha256` for original bytes and `sha256` for the distributed file where both are present. For example, the E016 continuation report omits two machine-specific checkpoint prefixes. Revision `99a857d634997191ff7f7c93e726f655cdd31a30` retains the earlier path spellings. The [historical branch inventory](publication/branches.md) and [branch mapping](publication/branch_preservation.md) describe snapshots at their stated dates.
-
-The canonical scorer originated at `66b1560757a34073127719dd068c32750fefe755` in the local methodology history ending at `cac07729d5a30d3d8a7f99997a5a4feee9533939`. Only the scorer was imported. Other analyses and noise changes belong to that separate history.
+Keep original reports intact. Record new analyses separately with the command, revision, configuration, input hashes, split, seed, checkpoint rule and evaluation population. For generation, report attempts, completions and filtered samples separately. Keep credentials, private paths, datasets and weights out of commits.
 
 ## Pending evidence reconciliation
 
-The measurements in this repository come from experiment records. Comparison with the definitive manuscript and methodology outputs remains incomplete. The external sources are `ProteinGen_Research_Report_v3.zip` and `ProteinGen_Final_Methodology_Sprint.zip`. Verify their checksums before linking figures, tables or corrections to source revisions.
-
-Check the E010 length trend, E012 output vocabularies and homology subsets, covariance conventions, E015 training exposure and evaluator controls, E016 panel selection and E017 corrected and incomplete comparisons. If a number differs, retain both values and explain the population, protocol or source difference where known.
+Comparison with the final manuscript remains incomplete. Cite the recorded measurements and distinguish differences in populations, metrics and protocols when comparing sources.

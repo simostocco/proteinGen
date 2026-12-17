@@ -57,7 +57,13 @@ Each component column averages only the positions where that component is define
 
 ### Conditional prediction and free generation
 
-In a separate [J1 continuation](results/e016_global_pretraining.md), 30,000 additional updates improved validation perplexity 15.865763 → 15.733081 but the model failed the separate generation evaluation. In `e016_j1_bidirectional_multitask_20261019_v1/FINAL_SELECTION.json`, the best research checkpoint was at +10,000 updates. The selection procedure retained the parent model (zero additional updates).
+The [J1 continuation](results/e016_global_pretraining.md) evaluated the next residue given the measured backbone prefix. TRAIN and VALIDATION each used 2,947 distinct sequences with eight fixed predictions per sequence, including the first residue. Neither panel was TEST.
+
+![J1 checkpoint perplexity on measured prefixes and the validation minus training NLL gap in nats](results/figures/TRAIN_VALIDATION_PERPLEXITY.png)
+
+Over 30,000 additional updates, TRAIN perplexity fell from 10.906462 to 9.203208, while VALIDATION perplexity fell only from 15.865763 to 15.733081. The widening loss gap shows that most of the gain was on training examples. The model failed the separate free-generation evaluation.
+
+In `e016_j1_bidirectional_multitask_20261019_v1/FINAL_SELECTION.json`, the best research checkpoint was at +10,000 updates. The selection procedure retained the parent model (zero additional updates).
 
 ### Sources for the comparison
 
@@ -69,6 +75,24 @@ In a separate [J1 continuation](results/e016_global_pretraining.md), 30,000 addi
 
 These studies moved from distance matrices to coordinates. Improving local geometry did not guarantee a comparable improvement in the overall fold.
 
+**E001 and E002 · Can the distances fit in three dimensions?** Classical multidimensional scaling fits coordinates to predicted distances. Lower stress means less relative distortion (dimensionless). Each point averages generated samples at the requested chain length in residues. Read the markers only. The [original plot](../scripts/compare_generated_ensemble_experiments.py) offsets the interval for the paired difference from the E002 mean, so the shading is not a confidence band for either model.
+
+![Mean stress increases with chain length for both models and is lower for E002 at all five lengths](../reports/experiments/E002_stochastic_edm_spectral_loss/comparison_to_E001/figures/classical_mds_stress_vs_N.png)
+
+Across [375 paired samples](../reports/experiments/E002_stochastic_edm_spectral_loss/comparison_to_E001/E002_VS_E001_REPORT.md), E002 had lower stress but larger errors between neighboring residues. This motivated the explicit adjacent-distance penalty in E003. E001 and E002 used different checkpoints (steps 160,166 and 169,181), so the comparison cannot isolate the spectral penalty.
+
+**E010 · Does a local loss also improve global alignment?** Phase 4C added a penalty on short-range distances to a Cartesian objective. Both runs started from the same checkpoint and trained for 364 more updates. The bars show mean paired percentage reductions relative to the Cartesian control over 320 development identities and 960 conditions.
+
+```mermaid
+xychart-beta
+    title "E010 Phase 4C · Effect of adding local loss"
+    x-axis ["Local distance RMSE", "Aligned Cartesian error"]
+    y-axis "Mean paired error reduction (%)" 0 --> 12
+    bar [10.510, 0.314]
+```
+
+The larger gain was local. Alignment worsened for the longest chains. The unaligned Cartesian training objective also worsened slightly.
+
 Mean squared error (MSE) averages squared deviations. Its square root (RMSE) returns to the original units. Aligned root mean square deviation (RMSD) measures coordinate disagreement after superposition.
 
 | Study and record | Observation | Interpretation |
@@ -79,9 +103,13 @@ Mean squared error (MSE) averages squared deviations. Its square root (RMSE) ret
 
 ### Sequence context · E011–E012
 
-The masked pilot could not isolate the effect of residue order. In the causal study, longer training increased loss on both evaluation panels.
+The masked pilot could not isolate the effect of residue order. E012 instead predicted each residue using only the preceding sequence and target length.
 
 Sequence cross-entropy (CE) averages the negative log probability of the correct residue. E012 includes special tokens in its output vocabulary, so its original CE and the residue-only bigram score use different probability spaces.
+
+![E012 equal-protein validation cross-entropy at five checkpoints. Both panels reach their lowest recorded loss at 5,000 updates.](results/figures/e012_validation.svg)
+
+Each point is a [recorded checkpoint](https://github.com/simostocco/proteinGen/blob/52fa7dcf8bc0546c3ef6a91e60bccc0c76e41180/reports/experiments/E012_causal_rope_sequence/continuation_2k_to_10k_v1/FINAL_REPORT.md). Both validation panels weighted each of 2,048 sequences equally. “Independent” is the panel name and does not guarantee family independence. Loss rose after 5,000 updates and remained above its starting value at 10,000. Greater sensitivity to residue order did not translate into better final prediction, which helps explain the need for sequence-only controls when testing structural context.
 
 | Study and record | Observation | Interpretation |
 |---|---|---|
@@ -108,4 +136,4 @@ E017 explored whether reinforcement learning could guide generated structures to
 
 ## Supporting records
 
-The [experiment index](research_progression.md) links each stage to its implementation. The [source inventory](publication/integration_sources.json) and [external file hashes](publication/external_evidence.json) identify the records behind the tables, including E007 and E010 files held outside Git. The [reproducibility guide](reproducibility.md#pending-evidence-reconciliation) explains the remaining manuscript checks.
+The [experiment index](research_progression.md) links each stage to its implementation. The [source inventory](publication/integration_sources.json) and [external file hashes](publication/external_evidence.json) identify the records behind the tables, including E007 and E010 files held outside Git. The [reproducibility guide](reproducibility.md#pending-evidence-reconciliation) notes the status of the manuscript comparison.
