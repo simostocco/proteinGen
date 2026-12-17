@@ -1,8 +1,15 @@
-# Scientific limitations
+# Scientific scope and limitations
 
-- [Split audits](datasets_and_splits.md) identified residual TRAIN–validation relationships and unresolved full polymers. Validation panels were reused. Historical TEST exposure includes at least the scaled E016 event. Later access is incompletely documented. There is no certified family-independent final holdout.
-- [Comparisons](results_and_evidence.md) often involve one seed, differing budgets or changed inputs. Paired intervals reflect the sampled units conditional on fitted models. Goals, prefixes and structural observations from one identity are dependent. Report absolute differences when the reference yield is zero.
-- Historical E012 model CE includes special-token probability mass. The count models assign all probability to residues. Common-support evaluation requires the original logits.
-- Masked prediction, causal likelihood, native-prefix prediction, denoising and free generation answer distinct questions. Never pool them in a single performance ranking. Model output support and protein versus token weighting matter.
-- A distance matrix cannot determine handedness. A plausible Cα trace omits side chains and much of the chemistry. Failed evaluator controls leave designability inconclusive. Proxy satisfaction and filtered yield do not validate RL efficacy, biochemical function, safety, stability or practical protein design.
-- The E016 prefix lookup is self-contained. Historical training environments, data, weights, preprocessing tools and external evaluators are incomplete in a clone. The [reproduction tiers](reproducibility.md) describe what can be checked. All scientific interpretations remain pending [final manuscript reconciliation](handoff.md).
+## Predicting the next step and generating a chain
+
+E016 measures how well a model predicts the next residue and local backbone geometry from an observed part of a protein. During free generation, the model must rely on its own earlier predictions. Small errors can accumulate and change which later steps are possible. Better predictions on measured structures therefore do not guarantee better generated chains.
+
+The [comparisons](results_and_evidence.md) describe particular models and evaluation samples. Several runs used one training seed, and multiple prediction sites came from the same protein. Intervals across proteins do not measure variation across training runs. Related sequences across splits and reuse of evaluation data limit conclusions about [generalization to new protein families](datasets_and_splits.md).
+
+## What the structure represents
+
+A Cα trace places one point at the alpha carbon of each residue. It captures the path of the backbone but omits side chains and most atomic interactions. Pairwise distances alone also leave a structure indistinguishable from its mirror image. Geometric consistency, likelihood and simulated rewards cannot establish protein stability or function. Those claims require experimental biological validation.
+
+## What can be reproduced
+
+The offline examples use synthetic inputs or recorded scores. Recalculating the original E012 scores over a different vocabulary requires the original model outputs. Repeating a historical experiment requires its original data, split assignments, configuration, software environment and evaluation procedure. Trained inference also requires the matching checkpoint. The [reproducibility guide](reproducibility.md) identifies these requirements. The [handoff guide](handoff.md#pending-evidence-reconciliation) records the remaining checks against the final manuscript.
