@@ -24,7 +24,7 @@ All four models use an eight-layer Transformer with eight attention heads and a 
 | Model | Input beyond sequence and length | What the comparison tests |
 |---|---|---|
 | **S1** | None | Sequence-only baseline trained on proteins eligible for the joint study |
-| **S2** | None | Effect of training on a broader set of sequences |
+| **S2** | None | Sequence-only control trained on a broader set of sequences |
 | **J1** | Observed Cα coordinates | Contribution of prefix geometry relative to S1 |
 | **J2** | Observed Cα coordinates and residue chemistry descriptors | Contribution of explicit chemistry features relative to J1 |
 
@@ -80,25 +80,14 @@ The invalid matrix deliberately violates a triangle inequality. The [examples gu
 | E005–E010 | Can sequence information and direct coordinate modeling improve backbone geometry? Controlled refinements compared local accuracy with global alignment. |
 | E011–E012 | How much does sequence context contribute? Masked prediction used surrounding residues, while causal prediction used only preceding residues and was compared with count models. |
 | E013–E015 | Can models that respect rotations and translations recover structure at several scales? These experiments examined local backbone quality, handedness and overall shape. |
-| **E016** | Can one model learn both residue probabilities and local structure? The four-model comparison separates sequence coverage, observed geometry and chemistry features. |
+| **E016** | Can one model learn both residue probabilities and local structure? The four models vary sequence coverage, access to observed geometry and explicit chemistry features. |
 | E017 | Can reinforcement learning steer generated geometry toward specified goals? Evaluations distinguished the quality of raw samples from the yield after filtering. |
 
 ## Selected experimental results
 
-The E016 comparison used a common test panel of **320 protein identities and 1,280 prefixes**. The table shows amino-acid negative log likelihood at the checkpoint selected for each model. Lower values indicate more probability assigned to the observed next residue.
+E016 measured how much probability each model assigned to the actual next amino acid. The researchers compared all four models on the same length-stratified subset of TEST, with four prediction sites for each of 320 protein sequences. The joint models assigned higher probability on average when given the observed backbone. Adding explicit chemistry features improved the geometry score but gave no corresponding improvement in residue prediction in this single-seed study.
 
-| Model | Selected training update | Test loss (nats per residue) |
-|---|---:|---:|
-| S1 | 7,500 | 2.871509 |
-| S2 | 10,000 | 2.862293 |
-| J1 | 10,000 | 2.832710 |
-| J2 | 10,000 | 2.834547 |
-
-Both joint models had lower residue loss than the sequence controls on this panel. J2 had lower mean geometry loss than J1 and slightly higher residue loss. Each model used one training seed. S2 used a broader training population and a separate validation panel for checkpoint selection. See the [evaluation protocol and full measurements](docs/results_and_evidence.md#e016-selection-versus-evaluation).
-
-The [J1 follow-up](docs/results/e016_global_pretraining.md) illustrates the distinction between prediction and generation. Further training improved validation perplexity from 15.865763 to 15.733081, but the resulting model failed the free-generation evaluation.
-
-Other experiments found similar limits to what a single metric can show. [E010](docs/results_and_evidence.md#representation-and-sequence-controls) improved local accuracy more than global alignment. E012 prediction loss rose on both evaluation panels between 5,000 and 10,000 updates. [E017](docs/results_and_evidence.md#e017-constrained-geometry) increased filtered yield in some settings without establishing reliable control over the requested geometry.
+The distinction between prediction and generation mattered in a [follow-up study](docs/results/e016_global_pretraining.md). Further training improved J1’s predictions on measured prefixes, yet the model still failed the free-generation evaluation. The [full results](docs/results_and_evidence.md#e016-selection-versus-evaluation) explain how the researchers selected each checkpoint and measured these outcomes.
 
 ## Documentation and reproducibility
 
@@ -109,12 +98,10 @@ Other experiments found similar limits to what a single metric can show. [E010](
 
 ## Scientific scope and limitations
 
-Related sequences across splits, repeated use of evaluation data and single-seed comparisons limit claims about generalization to new protein families. Cα coordinates describe a backbone trace and omit atom-level interactions. [Scientific limitations](docs/limitations.md) discusses these constraints in detail.
+Related sequences across splits, repeated use of evaluation data and single-seed comparisons limit claims about generalization to new protein families. Cα coordinates describe a backbone trace and omit atom-level interactions. See [scientific limitations](docs/limitations.md) for details.
 
 **Computational evaluation does not establish experimentally validated protein function or stability.**
 
-## License and references
+## License and attribution
 
 Original code is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for source attribution and separate terms. External datasets and model weights are excluded.
-
-For work building on ProteinGen, cite the experiment identifier, the [original implementation revision](docs/architecture.md) and the [evaluation record](docs/results_and_evidence.md) for the comparison you use.

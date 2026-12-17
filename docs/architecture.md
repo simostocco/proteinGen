@@ -1,6 +1,65 @@
-# Architecture and model registry
+# Model architecture
 
-Start with the [E016 comparison](#e016-scaled-comparison) and [CPU example](../examples/README.md#e016-forward-pass). See the [experiment map](research_progression.md) for the scientific questions and [evidence register](results_and_evidence.md) for measurements. Each line below has its own representation and evaluation protocol.
+## E016 scaled comparison
+
+E016 models the next step along a protein chain. It first predicts the next residue from the observed prefix. Given a residue choice, it predicts where the next alpha carbon (Cα) lies relative to the preceding atoms. This factorization lets the same sequence prediction task serve as a control for the joint model.
+
+### Four models, three comparisons
+
+| Comparison | What changes | What stays fixed |
+|---|---|---|
+| S1 to S2 | S2 also trains on sequences without a complete Cα trace. | Both predict residues from sequence and length alone. Each has 12,085,588 trainable parameters. |
+| S1 to J1 | J1 adds observed prefix geometry, pairwise attention bias and a geometry objective. | Both use the same eligible sequences and training positions. |
+| J1 to J2 | J2 enables 22 chemical descriptors per residue. J1 sets chemistry-dependent inputs to zero. | Both use the same joint architecture with 12,351,746 trainable parameters. |
+
+The S1–J1 comparison changes both the inputs and the training objective. It cannot isolate the effect of a single attention feature.
+
+### From a prefix to a prediction
+
+1. **Represent the observed chain.** A `BuildState` stores the requested length N (20–500), the first t canonical letters, a finite (t, 3) FP32 or FP64 coordinate array in ångströms and an aligned Boolean validity mask. It contains no future positions. The geometry convention is `ca_internal_signed_v1` with `NO_PLAN`. Sequence controls disable coordinates, coordinate validity and pair bias.
+2. **Encode local and spatial context.** The encoder adds residue embeddings, projected features and a representation of target length and progress (N/500 and t/N). Local coordinate frames describe how neighboring bonds orient each residue. For J1 and J2, distances and relative frame orientations modify attention scores between observed residues, allowing distant sequence positions to interact through spatial proximity.
+3. **Summarize the prefix.** The Transformer appends a learned query token. All visible positions can attend to each other because the input stops before the target. Rotary position embeddings (RoPE) encode sequence order. Eight residual blocks use pre-normalization, width 352, eight heads of width 44, fourfold feed-forward expansion with GELU and zero dropout. Batched attention masks padding.
+4. **Predict the residue.** `actor.logits(state)` returns 20 unnormalized scores from the query representation. Applying softmax gives a probability distribution over the standard amino acids.
+5. **Predict local geometry.** For J1 and J2, `actor.geometry_distribution(state, residue)` combines the query representation, a learned embedding of the chosen residue and its chemistry inputs. A 726 → 352 → 6 network with a SiLU activation predicts three locations and three log standard deviations. Evaluation supplies the observed next residue. A generated chain would instead depend on the model’s own choices.
+
+### Training objective
+
+The sequence loss is cross-entropy on the observed next residue. The joint models add mean negative log density over the available geometry components. Distance becomes defined after one residue, bend after two and signed torsion after three. The empty prefix contributes zero geometry loss.
+
+The model fits Gaussian distributions in transformed coordinates. It uses log distance in ångströms, logit(bend/π) and atanh(torsion/π) for angles in radians. Log standard deviations are clipped to [−5, 2]. The density calculation includes the Jacobian of the transformation. The example prints parameters in this latent space, so its means cannot be interpreted directly as distances or angles.
+
+All four models started from seed 42. AdamW used an effective batch of 64, peak learning rate 0.0003, 250 warmup updates followed by cosine decay, weight decay 0.01 and gradient clipping at 1.0. Training lasted 10,000 updates. The [evaluation design](results_and_evidence.md#e016-selection-versus-evaluation) explains checkpoint selection.
+
+### Feature reference
+
+The 38 input columns encode residue chemistry (22), bond length, bend, sine and cosine of torsion, crowding, three geometry masks, frame validity, a second copy of crowding, exposure, packing, three terminal flags and coordinate validity. Both crowding columns are part of the trained feature layout. Crowding sums `max(0, 1 − distance/8)²` over valid pairs separated by at least three positions. Exposure is 1/(1+crowding) at valid positions. Packing restricts crowding to carbon-only side chains. The pair bias uses eight radial bases over 0–20 Å, signed separation/500, local direction, relative frame rotation, chemical dot product/100 and three validity flags.
+
+The `e016_prefix_chemistry_ca_v1` columns are side-chain C/N/O/S and heavy-atom counts, carboxyl, primary amine, guanidino, amide, imidazole, hydroxyl, indole, thiol, thioether, Gly, Pro, Cys, beta-branched, aromatic, chi count, cyclic constraint and carbon-only side chain. The [external register](publication/external_evidence.json) pins the registry and implementation. The [local lookup](../src/protein_joint_sac/chemistry/residues.py) derives all 22 values from residue properties. Its 20 rows and column order match the registered reference exactly. This removes dynamic loading and import-time environment changes. Full registry and admission checks remain prerequisites for historical replay.
+
+### Implementation and source revisions
+
+The [CPU factory](../src/protein_joint_sac/models/scaled.py) accepts `scaled_model(name)` with `name` set to `"J1"`, `"J2"`, `"S1"` or `"S2"`. It initializes weights on CPU and freezes the unused pair module for S1 and S2. Use `.eval()` and `torch.inference_mode()` for inspection. The model path needs only PyTorch and NumPy. [Training settings](../configs/e016_scaled10m/FROZEN.json) are the original four configurations. [Source hashes](publication/e016_sources.json) identify the original and distributed files.
+
+| Local source | Role |
+|---|---|
+| [Joint actor](../src/protein_joint_sac/models/joint_actor.py) and [sequence control](../src/protein_joint_sac/models/sequence_only_actor.py) | Same prefix interface. Only the joint actor exposes a residue-conditioned geometry distribution. |
+| [Encoder](../src/protein_joint_sac/models/dense_geometry_attention.py), [RoPE](../src/protein_joint_sac/models/rope.py), [frames](../src/protein_joint_sac/geometry/local_frames.py), [pair features](../src/protein_joint_sac/geometry/dense_pair_bias.py) | Encode the visible prefix and a query token. No future coordinate input. |
+| [Batching and losses](../src/protein_joint_sac/models/batched_bc.py), [distribution](../src/protein_joint_sac/models/hybrid_distributions.py) | Compare literal and padded execution. Geometry loss is zero at the empty prefix. |
+| [Loader and sampler](../src/protein_joint_sac/data/scaled_supervised.py), [metrics](../src/protein_joint_sac/evaluation/bc_metrics.py) | Read [population definitions](datasets_and_splits.md#e016-sequence-and-structure-data) and compute Cα proxies. |
+| [Controller](../research/e016/scaled_bc.py.txt), [training](../research/e016/scaled_train.py.txt), [final evaluation](../research/e016/scaled_finalize.py.txt) | Read-only source snapshots. The original trainer takes `--name` and requires the original CUDA environment and data manifests. |
+
+The [execution tree](https://github.com/simostocco/proteinGen/tree/d2651c898421f247f8163eed9e01e0f8a67d4788) at `d2651c898421f247f8163eed9e01e0f8a67d4788` contains the original implementation.
+
+- Models and features — [S1 and S2](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/models/sequence_only_actor.py), [J1 and J2](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/models/joint_actor.py), [encoder](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/models/dense_geometry_attention.py), [pair bias](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/geometry/dense_pair_bias.py), [external chemistry adapter](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/chemistry/reference_adapter.py).
+- Data and training — [supervised loader](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/data/scaled_supervised.py), [factory](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/scripts/e016_v3/scaled_bc.py), [batched loss](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/models/batched_bc.py), [trainer](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/scripts/e016_v3/scaled_train.py), [Checkpoint handling](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/rl/checkpointing.py), [final evaluation](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/scripts/e016_v3/scaled_finalize.py).
+
+The later [Markdown repair](https://github.com/simostocco/proteinGen/blob/b43807b76069893fda87fc630fd7f1f230ac18b1/scripts/e016_v3/scaled_finalize.py) affected report formatting only. It did not repeat TEST. The execution snapshots above retain the original evaluation logic with a portable placeholder for the controller’s machine path. The current loader takes an explicit data root and uses per-reader caches. The original training environment loaded chemistry definitions dynamically.
+
+### Checkpoint boundary
+
+The [CPU example](../examples/README.md#e016-forward-pass) runs with initialized weights by default. Its optional loader accepts only the [selected J1 and J2 checkpoints](publication/scaled_e016.json). Resuming training also requires the original optimizer, scheduler, sampler, counters, random states, data hashes and execution environment. The later J1 studies and E017 policies have distinct model histories. See the [validation record](publication/academic_validation.md), [scaled tests](../tests/test_e016_scaled.py), [interface tests](../tests/test_joint_contracts.py) and [geometry tests](../tests/test_public_joint_geometry.py).
+
+## Supporting models
 
 | Family | Input, objective and source | Release status |
 |---|---|---|
@@ -14,37 +73,3 @@ Start with the [E016 comparison](#e016-scaled-comparison) and [CPU example](../e
 ## E012 sequence prediction
 
 The [Transformer](../src/protein_sequence_generation/model.py) consumes BOS followed by the first N−1 residues. Its [embeddings](../src/protein_sequence_generation/embeddings.py) supply rotary position information and requested length. All N residues are targets. The [pilot runner](../scripts/run_e012_causal_rope.py) uses the [pilot configuration](../configs/e012_causal_rope_sequence_v1.yaml). See the [original protocol](e012_causal_rope_sequence.md) for masking, length conditioning and the 2,000-update schedule. The [count and context utilities](../src/protein_sequence_generation/e012.py) provide separate controls. The 5,000 and 10,000-update [continuation records](../examples/historical_e012/sources.json) come from a later run.
-
-## E016 scaled comparison
-
-The [CPU factory](../src/protein_joint_sac/models/scaled.py) constructs `scaled_model("J1")`, `"J2"`, `"S1"` or `"S2"`. It mirrors the seed, shape and sequence-control freezing in the original factory. Use `.eval()` and `torch.inference_mode()` for inspection. The model path needs only PyTorch and NumPy. [Training settings](../configs/e016_scaled10m/FROZEN.json) are the original four configurations. [Source hashes](publication/e016_sources.json) identify execution blobs, adaptations and integrated files.
-
-| Local source | Role |
-|---|---|
-| [Joint actor](../src/protein_joint_sac/models/joint_actor.py) and [sequence control](../src/protein_joint_sac/models/sequence_only_actor.py) | Same prefix interface. Only the joint actor exposes a residue-conditioned geometry distribution. |
-| [Encoder](../src/protein_joint_sac/models/dense_geometry_attention.py), [RoPE](../src/protein_joint_sac/models/rope.py), [frames](../src/protein_joint_sac/geometry/local_frames.py), [pair features](../src/protein_joint_sac/geometry/dense_pair_bias.py) | Encode the visible prefix and a query token. No future coordinate input. |
-| [Batching and losses](../src/protein_joint_sac/models/batched_bc.py), [distribution](../src/protein_joint_sac/models/hybrid_distributions.py) | Compare literal and padded execution. Geometry loss is zero at the empty prefix. |
-| [Loader and sampler](../src/protein_joint_sac/data/scaled_supervised.py), [metrics](../src/protein_joint_sac/evaluation/bc_metrics.py) | Read [sealed populations](datasets_and_splits.md#scaled-e016-pdb-proposal) and compute Cα proxies. |
-| [Controller](../research/e016/scaled_bc.py.txt), [training](../research/e016/scaled_train.py.txt), [final evaluation](../research/e016/scaled_finalize.py.txt) | Read-only source snapshots. The controller replaces the machine root with `<external-root>`. The original trainer takes `--name`. Its CUDA, admission, checkpoint and single TEST event guards require the original environment. |
-
-The integrated modules use formatted imports, per-reader caches, an explicit data root and a local residue table. Only `CoordinateReader` is needed from the pilot admission module. The runtime memory probe imports the Unix resource module only inside the historical generator. The original repository seals and optimizer resume path apply to the pinned execution tree.
-
-The full [execution tree](https://github.com/simostocco/proteinGen/tree/d2651c898421f247f8163eed9e01e0f8a67d4788) preserves the coupled implementation. Read the [factory](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/scripts/e016_v3/scaled_bc.py), [trainer](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/scripts/e016_v3/scaled_train.py) and [final evaluation](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/scripts/e016_v3/scaled_finalize.py) at this revision together. The retained finalizer matches the [Markdown repair](https://github.com/simostocco/proteinGen/blob/b43807b76069893fda87fc630fd7f1f230ac18b1/scripts/e016_v3/scaled_finalize.py). That repair did not repeat TEST. The later J1 continuations and E017 actors have separate lineages.
-
-- [S1 and S2](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/models/sequence_only_actor.py) predict residues from sequence and length context. S1 uses the joint-eligible population. S2 expands eligibility. Each has 12,085,588 trainable parameters.
-- [J1 and J2](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/models/joint_actor.py) have 12,351,746 each. Both encode the observed prefix geometry. J1 zeroes chemistry-dependent inputs. J2 uses the frozen lookup. The historical actors loaded the [external chemistry adapter](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/chemistry/reference_adapter.py), even when channels are disabled.
-- The [encoder](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/models/dense_geometry_attention.py) sums residue, projected feature and length/progress context embeddings (N/500, t/N), then appends a tip query. Eight pre-norm residual blocks use width 352, eight 44-dimensional heads, RoPE, dense attention within the visible prefix, 4× GELU feed-forward layers and zero dropout. Batched padding is key-masked. The query predicts 20 logits. Its state plus the selected residue embedding and 22 chemistry values feed a 726 → 352 → 6 SiLU head for three locations and three log standard deviations.
-- The [batched loss](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/models/batched_bc.py) adds residue cross-entropy to the mean negative log density over active geometry components, zero for an empty mask. With t observed residues, distance (Å), bend (radians) and signed torsion (radians) activate at t ≥ 1, 2 and 3. Gaussian coordinates use log distance, logit(bend/π), atanh(torsion/π), log SD clipped to [−5,2] and the density Jacobian. Geometry is conditioned on the labeled residue in this comparison.
-- Frozen scaled configuration, seed 42 from scratch, effective batch 64, AdamW, peak learning rate 0.0003, 250 warmup updates then cosine decay, weight decay 0.01, gradient clipping 1.0, 10,000 updates. See the [selection and panel records](publication/scaled_e016.json). This is one seed.
-
-### Features and observation ownership
-
-The [supervised loader](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/data/scaled_supervised.py) samples a sequence hash, a position and an owned observation with separate RNG streams. A joint observation has an ID, split, role, entry, source hash, coordinate kind/path/row and complete N×3 polymer correspondence. Multiple observations can belong to one identity. See [populations](datasets_and_splits.md). The literal state uses 20 ≤ N ≤ 500, t canonical letters, finite FP32/64 coordinates of shape (t,3), aligned boolean validity, NO_PLAN and `ca_internal_signed_v1`. No padded future in the state.
-
-The batched path projects 38 token columns. They include 22 chemistry values, bond, bend, sine/cosine torsion, crowding, three geometry masks, frame validity, crowding again, exposure, packing, three terminal flags and coordinate validity. Crowding sums positive-part (1 − distance/8) squared over valid pairs separated by at least three positions. Exposure is 1/(1+crowding) at valid positions. Packing restricts crowding to carbon-only side chains. The [pair bias](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/geometry/dense_pair_bias.py) uses eight radial bases over 0–20 Å, signed separation/500, local direction, relative frame rotation, chemical dot product/100 and three validity flags.
-
-The `e016_prefix_chemistry_ca_v1` columns are side-chain C/N/O/S and heavy-atom counts, carboxyl, primary amine, guanidino, amide, imidazole, hydroxyl, indole, thiol, thioether, Gly, Pro, Cys, beta-branched, aromatic, chi count, cyclic constraint and carbon-only side chain. The [external register](publication/external_evidence.json) pins the registry and implementation. The [local lookup](../src/protein_joint_sac/chemistry/residues.py) derives all 22 values from residue properties. Its 20 rows and column order match the registered reference exactly. This removes dynamic loading and import-time environment changes. Full registry and admission checks remain prerequisites for historical replay.
-
-### Checkpoint boundary
-
-[Checkpoint handling](https://github.com/simostocco/proteinGen/blob/d2651c898421f247f8163eed9e01e0f8a67d4788/src/protein_joint_sac/rl/checkpointing.py) assumes a specific mounted filesystem and SHA sidecars. Require the exact architecture, feature order, geometry version, masks, data and prior hashes, code and config lineage. Resume also needs optimizer, scheduler, sampler, exposure counters and RNG state. Verify trusted files against the frozen hashes before any compatibility study. The [CPU example](../examples/README.md#e016-forward-pass) accepts only the selected J1 and J2 files for forward checks. No states are distributed. See [validation](publication/academic_validation.md), [scaled regressions](../tests/test_e016_scaled.py), [interface tests](../tests/test_joint_contracts.py) and [numerical tests](../tests/test_public_joint_geometry.py).
