@@ -9,6 +9,14 @@ bash scripts/check_portable.sh
 
 The [workflow](../../.github/workflows/portable-tests.yml) runs the [same script](../../scripts/check_portable.sh) on Ubuntu with Python 3.12. It checks dependencies, runs Ruff and a focused pytest selection, then exercises the installed commands outside the source directory. Use the script for local reproduction. The default unfiltered historical suite has additional prerequisites.
 
+## E016 CPU validation
+
+A fresh Python 3.12 environment with torch 2.16.0+cpu installed a wheel from an export of `feaa09c`. The [portable script](../../scripts/check_portable.sh) passed 128 tests, Ruff, dependency checks and the installed examples outside the checkout. The initialized example repeated byte for byte in this environment. This is a local check.
+
+A separate comparison used the [original execution revision](../architecture.md#e016-scaled-comparison), the hash-bound external registry and the original chemistry adapter. All 440 table values and the column order matched. For each of S1, S2, J1 and J2, the initialized model and then the [selected local state](scaled_e016.json) were checked. Each state matched its SHA-256, scratch initialization, frozen configuration, geometry version and entry point hashes. CPU loading used `weights_only=True` and strict model keys.
+
+For an empty prefix and the [four-residue fixture](../../examples/e016/forward.py), integrated and original CPU logits, batched scores and losses matched exactly under the same execution settings. The joint comparison also included latent parameters for F. This does not imply bitwise portability across CPU kernels. The [offline tests](../../tests/test_e016_scaled.py) use tolerances for arithmetic and verify the feature and file hashes. The installed optional command was also checked with both joint checkpoints. CI requires no external files. No training, GPU evaluation, TEST replay or generation qualification was performed.
+
 ## Cleanup verification · 2026-12-16
 
 The local CPU run on the cleanup candidate following `b3b0acb` passed **120 tests with no skips**. The clean installation used Python 3.12.11 and torch 2.16.0+cpu. The workflow was exercised locally. Hosted execution remains unverified.
@@ -19,7 +27,7 @@ The local CPU run on the cleanup candidate following `b3b0acb` passed **120 test
 - The [ledger](integration_sources.json) identifies 26 byte-identical Git imports, 11 documented adaptations and seven report or figure files. The J1 report copy omits two directory prefixes. Its source hash and release hash are recorded separately.
 - The [external inventory](external_evidence.json) now covers 40 records. Verification against private evidence and historical Git objects was performed locally. CI only needs the release checkout.
 
-No model training, GPU evaluation or checkpoint inference was performed. [Manuscript reconciliation](../handoff.md) remains pending.
+The earlier cleanup performed no model training, GPU evaluation or checkpoint inference. [Manuscript reconciliation](../handoff.md) remains pending.
 
 ## Earlier integration record · 2026-12-16
 

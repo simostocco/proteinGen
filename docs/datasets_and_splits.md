@@ -27,7 +27,9 @@ The separate [proposal revision](https://github.com/simostocco/proteinGen/tree/d
 | Joint-eligible identities (S1/J1/J2) | 21,475 | 2,947 | 2,949 |
 | Structural observations | 63,315 | 4,281 | 4,288 |
 
-The [scaled loader](architecture.md) checks ownership and polymer length. A target position, an observation and a protected group are different sampling units. S2 actually visited 117,694 TRAIN identities. Its primary evaluation samples from the larger population. The matched view uses joint eligibility. Later partial-observation continuations require their own contracts.
+The [scaled loader](../src/protein_joint_sac/data/scaled_supervised.py) requires PyArrow, NumPy and PyTorch. `Data(data_root=..., coordinates=True)` expects the original mounted research root with `pdb_supervised_split_50id80cov_20261016_v1` and `e016_real_pdb_pilots_20261016_v1`. The historical drive restriction, proposal and prior seals, population counts and coordinate hashes remain active. Coordinates are cached in RAM for TRAIN and validation. The separate finalizer handled TEST. No such mount is needed for the [synthetic example](../examples/README.md#e016-forward-pass).
+
+The loader checks ownership and polymer length. A target position, an observation and a protected group are different sampling units. S2 actually visited 117,694 TRAIN identities. Its primary evaluation samples from the larger population. The matched view uses joint eligibility. Later partial-observation continuations require their own contracts.
 
 ## Boundaries for reuse
 

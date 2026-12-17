@@ -7,6 +7,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 data/
+!src/protein_joint_sac/data/
+src/protein_joint_sac/data/*
+!src/protein_joint_sac/data/*.py
 !src/protein_distance_diffusion/data/
 !src/protein_distance_diffusion/data/**
 src/protein_distance_diffusion/data/__pycache__/
