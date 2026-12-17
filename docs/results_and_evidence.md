@@ -21,9 +21,9 @@ Validation used the same sampling design on a separate partition. Before TEST, S
 
 **Geometry NLL** measures the density assigned to the measured distance, bend and signed torsion given the correct next residue. The geometry loss averages the negative log densities of the components defined at each prefix, counts an empty prefix as zero and then averages over prefixes. A continuous density can exceed one, allowing negative NLL. Compare these losses only under the same units and coordinate conventions.
 
-On the matched TEST panel, J1 and J2 assigned higher probability on average to the observed next residue than the sequence controls. J2 had lower geometry loss and slightly higher residue loss than J1. The comparison used one training seed per model and different inputs. It describes conditional prediction and cannot establish a general chemistry advantage or the quality of free generation.
+### S2 on two populations
 
-### Recorded measurements
+The same S2 checkpoint had slightly higher loss on the joint-eligible subset in both partitions. The difference reflects which proteins and positions were scored.
 
 | S2 amino-acid NLL (nats) | Primary, broader pool | Matched, joint-eligible |
 |---|---:|---:|
@@ -32,13 +32,19 @@ On the matched TEST panel, J1 and J2 assigned higher probability on average to t
 
 Validation comes from `runs/S2/validation_10000.json` and `matched_validation_10000.json`. TEST fields are `models.S2.primary` and `models.S2.matched`. The two validation and two TEST panels have distinct identifiers. Both TEST views came from a single evaluation.
 
-| Matched AA NLL from MATCHED_COMPARISONS.json | S1 | S2 | J1 | J2 |
+### Next-residue prediction across models
+
+At 10,000 updates S2 had the lowest matched validation loss. On matched TEST, both joint models assigned higher probability on average to the observed residue than either sequence control. The TEST comparison uses the selected checkpoints, including an earlier one for S1. Each run covered 640,000 training decisions.
+
+| Matched AA NLL (nats) from MATCHED_COMPARISONS.json | S1 | S2 | J1 | J2 |
 |---|---:|---:|---:|---:|
 | Equal 10,000-update validation | 2.867979 | 2.847688 | 2.848236 | 2.853900 |
 | Selected update | 7,500 | 10,000 | 10,000 | 10,000 |
 | Selected TEST | 2.871509 | 2.862293 | 2.832710 | 2.834547 |
 
-The first row fixes the training budget. The last row uses the checkpoint selected for each model, which for S1 was earlier than the final update. Each run covered 640,000 training decisions.
+### Local geometry with and without chemistry features
+
+Given the correct next residue, J2 had lower mean geometry loss than J1 on the same TEST prefixes. Distance and torsion losses decreased, while bend and residue losses increased slightly. With one seed per model and different inputs, this comparison cannot establish a general chemistry advantage.
 
 The [original finalizer](../research/e016/scaled_finalize.py.txt) reports the following additional TEST values in `FINAL_TEST_RESULTS.json` under `models.J1.primary` and `models.J2.primary`. The [source digest](publication/external_evidence.json) and panel hashes were checked against the retained file.
 
@@ -49,6 +55,8 @@ The [original finalizer](../research/e016/scaled_finalize.py.txt) reports the fo
 
 Each component column averages only the positions where that component is defined. The overall geometry score gives equal weight to prefixes, so it need not equal the arithmetic mean of the three columns.
 
+### Conditional prediction and free generation
+
 In a separate [J1 continuation](results/e016_global_pretraining.md), 30,000 additional updates improved validation perplexity 15.865763 → 15.733081 but the model failed the separate generation evaluation. In `e016_j1_bidirectional_multitask_20261019_v1/FINAL_SELECTION.json`, the best research checkpoint was at +10,000 updates. The selection procedure retained the parent model (zero additional updates).
 
 ### Sources for the comparison
@@ -57,18 +65,36 @@ In a separate [J1 continuation](results/e016_global_pretraining.md), 30,000 addi
 
 ## Representation and sequence controls
 
-E000–E010 tested how well matrix constraints and coordinate models recovered backbone geometry. E011 and E012 then isolated the information in sequence context. E013–E015 investigated whether better local reconstruction also led to better global shape. Together these studies motivated measuring sequence and structure separately in E016.
+### Backbone reconstruction · E000–E010
 
-Mean squared error (MSE) averages squared deviations. Its square root (RMSE) returns to the original units. Aligned root mean square deviation (RMSD) measures coordinate disagreement after superposition. Sequence cross-entropy (CE) averages the negative log probability of the correct residue. E012 includes special tokens in its output vocabulary, so its original CE and the residue-only bigram score use different probability spaces.
+These studies moved from distance matrices to coordinates. Improving local geometry did not guarantee a comparable improvement in the overall fold.
+
+Mean squared error (MSE) averages squared deviations. Its square root (RMSE) returns to the original units. Aligned root mean square deviation (RMSD) measures coordinate disagreement after superposition.
 
 | Study and record | Observation | Interpretation |
 |---|---|---|
 | E000–E006 [timeline](experiment_timeline.md) | E000/E001 accepted 0/375 samples under the strict calibrated geometry criteria. Spectral, adjacent and triangle losses change different matrix errors. Feedback and richer features introduce sequence conditioning. | A finite symmetric matrix need not describe a backbone. Different optimization histories limit causal comparisons. |
 | E007–E009 [decoder](e008_geometry_native_decoder.md), [prior](e009_bayesian_geometry_refiner.md) | Equivariant denoising left local errors. E008 had a corrected RMSE of 3.591 Å on a small training example, above the 0.5 Å target. | Fixing bond lengths alone was insufficient. Prior refinement remained diagnostic. |
 | E010 [4B](e010_phase4b_forensic_closeout.md), [4C record](https://github.com/simostocco/proteinGen/blob/215fb5b3eb127f690b382adae1c1607979169a85/reports/experiments/E010_global_equivariant_expressivity/phase4c_local_auxiliary_v1/SUMMARY.md) | After 4B's local regression, 4C compared 364 updates per arm from the same start, execution `a91d3432`. Mean paired local improvement 10.510% (95% interval 10.104–10.929%), aligned Cartesian improvement 0.314% (0.206–0.423%). | 320 fixed development identities, 960 conditions. Longest stratum regressed 0.5706% in Cartesian error. The original test of how error varied with length failed. |
+
+### Sequence context · E011–E012
+
+The masked pilot could not isolate the effect of residue order. In the causal study, longer training increased loss on both evaluation panels.
+
+Sequence cross-entropy (CE) averages the negative log probability of the correct residue. E012 includes special tokens in its output vocabulary, so its original CE and the residue-only bigram score use different probability spaces.
+
+| Study and record | Observation | Interpretation |
+|---|---|---|
 | E011 [pilot](https://github.com/simostocco/proteinGen/blob/30b657be81cd7bd943918980812d68ecaa0778de/reports/experiments/E011_sequence_context_only/pilot_v1/FINAL_REPORT.md) | Implementation `429221ac`, 2,000 updates. Panel CEs 2.876863 and 2.880683. | S1-E could not distinguish the effect of residue order from differences in amino-acid composition. |
 | E012 [score projections](../examples/historical_e012/sources.json), [protocol](e012_causal_rope_sequence.md) | From 5,000 to 10,000 updates equal-protein CE rose 2.880229 → 2.894097 primary and 2.889330 → 2.904614 independent. Final model minus bigram −0.000607 and +0.008007 nats. | [Reaggregate](../examples/README.md) original full-output scores. A canonical-only comparison needs logits. [Homology limitations](datasets_and_splits.md) apply. |
 | E012 external `sequence_foundation/e012_large_corpus_warmstart_20m_20261013_v1/milestone_comparison.json` | Separate warm-start milestone CE 2.828854 primary and 2.830449 independent. | Different training history. This does not isolate a corpus effect. |
+
+### Local and global structure · E013–E015
+
+The later models tested whether better local reconstruction carried over to the whole chain. E015 had lower local error but higher aligned coordinate error than E007 in the recorded comparison.
+
+| Study and record | Observation | Interpretation |
+|---|---|---|
 | E013 [closeout](e013_unconditional_equivariant_denoiser.md), E014 [scale study](https://github.com/simostocco/proteinGen/blob/053ec32dd256349a6ff8504a0f796167f5c1c727/docs/e014_unconditional_coordinate_v_scaleup.md) | E013 at 400 matched updates worsened local distance MSE 35.57%. Stage C failed. E014 did not proceed to full sampling. | These reconstruction tests cannot determine how free generation would behave. |
 | E015 [later evaluation](e015_latest_evaluation_20261012.md), external `e007_e015_epoch1_comparison_v1` | At 230,132 exposures and t=250, E007 → E015 aligned RMSD 6.0747 → 6.3476 Å, local RMSE 2.5817 → 2.5248 Å. Separate same-start analysis reports adjacent-valid fraction 63.260% → 83.783%. | Different budgets and objectives. Failed positive controls leave designability inconclusive for both. |
 
@@ -76,10 +102,10 @@ Mean squared error (MSE) averages squared deviations. Its square root (RMSE) ret
 
 E017 explored whether reinforcement learning could guide generated structures toward specified geometric goals. K1 and K8 measure how many goals were met within one or eight attempts. Filtering candidates changes which outputs reach the evaluator, so filtered yield and raw policy performance answer different questions.
 
-- R3 ran 5,000 updates. The original final evaluation failed. The corrected evaluation is documented in `evaluation_repair_20261028_v1/STATISTICAL_PROMOTION_DECISION.md`. Across 16 identities and 32 goals, K1 rose 0/32 → 3/32, +9.375 percentage points (paired 95% interval 0–18.75). K8 rose 11/32 → 16/32. The lower bound for K1 included zero, so the data did not meet the criterion for adopting the policy.
-- [V9.5](results/e017_v95_validation.md) expanded validation but reused development evidence. [V9.6](results/e017_v96_recommendation.md) stopped at unequal budgets. These studies leave goal specificity and independent replication unresolved.
-- [V9.7 engineering](results/e017_v97_engineering.md) and [admission](results/e017_v97_admission.md) precede the external `paired_production_20261031_v1` records. Arm A completed 5,000 updates with 77,214 completed and 2,786 aborted trajectories. The available arm B status records update zero. A status snapshot cannot establish the final outcome. No paired efficacy conclusion follows.
+- **Policy comparison.** R3 ran 5,000 updates. The original final evaluation failed. The corrected evaluation is documented in `evaluation_repair_20261028_v1/STATISTICAL_PROMOTION_DECISION.md`. Across 16 identities and 32 goals, K1 rose 0/32 → 3/32, +9.375 percentage points (paired 95% interval 0–18.75). K8 rose 11/32 → 16/32. The lower bound for K1 included zero, so the data did not meet the criterion for adopting the policy.
+- **Validation.** [V9.5](results/e017_v95_validation.md) expanded validation but reused development evidence. [V9.6](results/e017_v96_recommendation.md) stopped at unequal budgets. These studies leave goal specificity and independent replication unresolved.
+- **Paired training.** [V9.7 engineering](results/e017_v97_engineering.md) and [admission](results/e017_v97_admission.md) precede the external `paired_production_20261031_v1` records. Arm A completed 5,000 updates with 77,214 completed and 2,786 aborted trajectories. The available arm B status records update zero. A status snapshot cannot establish the final outcome. No paired efficacy conclusion follows.
 
 ## Supporting records
 
-The [experiment index](research_progression.md) links each stage to its implementation. The [source inventory](publication/integration_sources.json) and [external file hashes](publication/external_evidence.json) identify the records behind the tables, including E007 and E010 files held outside Git. The [handoff guide](handoff.md#pending-evidence-reconciliation) explains the remaining manuscript checks.
+The [experiment index](research_progression.md) links each stage to its implementation. The [source inventory](publication/integration_sources.json) and [external file hashes](publication/external_evidence.json) identify the records behind the tables, including E007 and E010 files held outside Git. The [reproducibility guide](reproducibility.md#pending-evidence-reconciliation) explains the remaining manuscript checks.

@@ -74,20 +74,32 @@ The invalid matrix deliberately violates a triangle inequality. The [examples gu
 
 ## Research progression
 
-| Experiments | Research question and approach |
-|---|---|
-| E000–E004 | Can diffusion produce consistent Cα distance matrices? These studies tested symmetry, local distances and geometric constraints. |
-| E005–E010 | Can sequence information and direct coordinate modeling improve backbone geometry? Controlled refinements compared local accuracy with global alignment. |
-| E011–E012 | How much does sequence context contribute? Masked prediction used surrounding residues, while causal prediction used only preceding residues and was compared with count models. |
-| E013–E015 | Can models that respect rotations and translations recover structure at several scales? These experiments examined local backbone quality, handedness and overall shape. |
-| **E016** | Can one model learn both residue probabilities and local structure? The four models vary sequence coverage, access to observed geometry and explicit chemistry features. |
-| E017 | Exploratory reinforcement learning tested whether generation could be steered toward geometric goals. The planned comparison remained incomplete. |
+```mermaid
+flowchart LR
+    A["E000–E004<br/>Distance matrices"] --> B["E005–E010<br/>Backbone refinement"]
+    B --> C["E013–E015<br/>Multiscale geometry"]
+    C --> E["E016<br/>Joint prediction"]
+    D["E011–E012<br/>Sequence context"] --> E
+    E --> F["E017<br/>Exploratory RL control"]
+```
+
+The [experiment index](docs/research_progression.md) traces the sequence and structure studies that informed E016. E017 explored whether reinforcement learning could steer generated geometry. The planned comparison remained incomplete.
 
 ## Selected experimental results
 
-E016 measured how much probability each model assigned to the actual next amino acid. All four models were evaluated on the same length-stratified subset of TEST, with four prediction sites for each of 320 protein sequences. The joint models assigned higher probability on average when given the observed backbone. Adding explicit chemistry features improved the geometry score but gave no corresponding improvement in residue prediction in this single-seed study.
+E016 measured next-residue prediction by negative log likelihood (NLL). Lower loss means more probability assigned to the observed residue. The bars show **S1 loss minus each model’s loss** at the selected checkpoints. Larger reductions indicate better conditional prediction.
 
-The distinction between prediction and generation mattered in a [follow-up study](docs/results/e016_global_pretraining.md). Further training improved J1’s predictions on measured prefixes, yet the model still failed the free-generation evaluation. The [evaluation protocol](docs/results_and_evidence.md#e016-selection-versus-evaluation) describes checkpoint selection and the metrics for both tasks.
+```mermaid
+xychart-beta
+    title "E016 matched TEST subset · Next-residue loss reduction vs S1"
+    x-axis [S2, J1, J2]
+    y-axis "Reduction (nats per residue)" 0 --> 0.04
+    bar [0.009216, 0.038799, 0.036962]
+```
+
+All models scored the same 1,280 prefixes from 320 protein sequences sampled by length. Both joint models improved on the sequence controls in this single-seed comparison. Adding chemistry features improved geometry loss but did not further reduce residue loss. See the [scores and sampling design](docs/results_and_evidence.md#e016-selection-versus-evaluation).
+
+In a [follow-up study](docs/results/e016_global_pretraining.md), further training improved J1’s predictions on measured prefixes, yet the model still failed the free-generation evaluation.
 
 ## Documentation and reproducibility
 
