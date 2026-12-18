@@ -91,7 +91,9 @@ xychart-beta
     bar [10.510, 0.314]
 ```
 
-The larger gain was local. Alignment worsened for the longest chains. The unaligned Cartesian training objective also worsened slightly.
+Mean local-distance RMSE improved by 10.510%. The mean paired improvement in Kabsch-aligned Cartesian RMSD was 0.314%, although alignment worsened for the longest chains. Kabsch alignment rotates and translates each prediction to minimize its coordinate error relative to the reference. These rigid motions preserve all internal pairwise distances.
+
+Aligned RMSD (Å) takes the square root of the mean squared displacement per residue after alignment. The unaligned Cartesian training objective (Å²) instead averages squared errors over coordinate components within each protein, adds a small penalty for moving away from the input coordinates, then weights proteins equally. It rose slightly from 33.888416 to 33.954393 Å². The two measures differ in definition, units and aggregation. Their difference does not measure a change in internal distances.
 
 Mean squared error (MSE) averages squared deviations. Its square root (RMSE) returns to the original units. Aligned root mean square deviation (RMSD) measures coordinate disagreement after superposition.
 
@@ -109,7 +111,9 @@ Sequence cross-entropy (CE) averages the negative log probability of the correct
 
 ![E012 equal-protein validation cross-entropy at five checkpoints. Both panels reach their lowest recorded loss at 5,000 updates.](results/figures/e012_validation.svg)
 
-Each point is a [recorded checkpoint](https://github.com/simostocco/proteinGen/blob/52fa7dcf8bc0546c3ef6a91e60bccc0c76e41180/reports/experiments/E012_causal_rope_sequence/continuation_2k_to_10k_v1/FINAL_REPORT.md). Both validation panels weighted each of 2,048 sequences equally. “Independent” is the panel name and does not guarantee family independence. Loss rose after 5,000 updates and remained above its starting value at 10,000. Greater sensitivity to residue order did not translate into better final prediction, which helps explain the need for sequence-only controls when testing structural context.
+Two fixed validation panels, each containing 2,048 protein sequences. The second panel, historically named 'Independent', was used as an additional evaluation set. Lower cross-entropy indicates better prediction.
+
+Each point is a [recorded checkpoint](https://github.com/simostocco/proteinGen/blob/52fa7dcf8bc0546c3ef6a91e60bccc0c76e41180/reports/experiments/E012_causal_rope_sequence/continuation_2k_to_10k_v1/FINAL_REPORT.md). Sequences receive equal weight. The panel name does not guarantee family independence. Loss rose after 5,000 updates and remained above its starting value at 10,000. Greater sensitivity to residue order did not translate into better final prediction, which helps explain the need for sequence-only controls when testing structural context.
 
 | Study and record | Observation | Interpretation |
 |---|---|---|

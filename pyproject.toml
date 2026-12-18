@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "protein-distance-diffusion"
+name = "proteingen-generative"
 version = "1.0.0"
-description = "Protein sequence and geometry generation research: diffusion, equivariance and post-training diagnostics."
+description = "Generative protein sequence–structure modeling and supporting research tools."
 requires-python = ">=3.11"
 dependencies = [
   "numpy>=1.26",
